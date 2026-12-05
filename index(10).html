@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f22">
+<title>The Big English Showdown</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090f22; --panel: #111b32; --line: #2b3a55;
+  --text: #f4f7ff; --muted: #a9b7d0; --mint: #baf7c1;
+  --team-1: #baf7c1; --team-2: #8edcfa; --team-3: #ffc792;
+  font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--text); min-width: 320px;
+  background: radial-gradient(ellipse at 77% -42%, #243763 0, transparent 57%),
+              radial-gradient(ellipse at 0 93%, #131f3c 0, transparent 46%), var(--bg);
+}
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.icon { width: 20px; height: 20px; display: block; flex: none; }
+.icon.stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.stage-lines {
+  position: fixed; pointer-events: none; overflow: hidden; top: 0; right: 0; width: min(59vw, 850px);
+  height: 205px; opacity: .28; color: #6480b5; mask-image: linear-gradient(black, transparent 95%);
+}
+.app {
+  position: relative; width: min(100%, 1536px); margin-inline: auto;
+  padding: clamp(18px, 4vh, 38px) clamp(23px, 4.25vw, 67px) clamp(14px, 2.8vh, 29px);
+  height: 100vh; height: 100dvh; min-height: 660px;
+  display: flex; flex-direction: column;
+}
+.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.brand { display: flex; align-items: center; min-width: 0; gap: clamp(13px, 1.65vw, 25px); }
+.brand-mark {
+  display: grid; place-items: center; flex: none; width: clamp(55px, 5.8vw, 87px); aspect-ratio: 1;
+  border-radius: 20px; color: #111e2b; background: #baf7c1;
+  box-shadow: 0 0 38px #baf7c126, inset 0 0 0 1px #fff6; transform: rotate(-5deg);
+}
+.brand-mark svg { width: 61%; height: 61%; }
+.eyebrow, .board-status, .key-label {
+  font-size: .72rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase;
+}
+.eyebrow { display: block; margin-bottom: 6px; color: var(--mint); }
+h1 { margin: 0; font-size: clamp(29px, 4vw, 70px); letter-spacing: -.062em; line-height: 1.02; font-weight: 850; }
+.toolbar, .footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.toolbar { justify-content: flex-end; padding-top: 4px; }
+.control {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px;
+  padding: 9px 12px; min-height: 36px; border: 1px solid var(--line); background: #152039;
+  font-weight: 650; font-size: .875rem; line-height: 1.15; white-space: nowrap;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+.control:hover:enabled { background: #223455; border-color: #6881a7; transform: translateY(-1px); }
+.control:active:enabled { transform: translateY(1px); }
+.control:disabled { opacity: .38; }
+.control .icon { width: 16px; height: 16px; }
+.control.translucent { background: #111a2c90; }
+.control.primary { background: var(--mint); color: #13251f; border-color: var(--mint); font-weight: 800; }
+.control.primary:hover:enabled { background: #d8ffe1; border-color: #e5ffea; }
+.control.danger { color: #ffd8d5; border-color: #a95760; background: #572d41; }
+
+.team-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.15vw, 17px); }
+.app > .team-strip { margin-top: clamp(17px, 3.4vh, 31px); }
+.team-card {
+  --team: var(--team-1); display: flex; align-items: center; min-width: 0; padding: 0 9px 0 0;
+  gap: 5px; border: 1px solid #2a3952; border-radius: 15px;
+  background: linear-gradient(130deg, #18243d, #111b30 72%);
+  transition: background .2s, box-shadow .2s, border-color .2s;
+}
+.team-card[data-team="1"] { --team: var(--team-2); }
+.team-card[data-team="2"] { --team: var(--team-3); }
+.team-card.active {
+  border-color: var(--team); box-shadow: 0 0 22px color-mix(in srgb, var(--team) 13%, transparent);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--team) 15%, #17243b), #152039 81%);
+}
+.team-select {
+  border: 0; border-radius: 14px; background: transparent; flex: 1; min-width: 0; display: flex;
+  align-items: center; gap: clamp(8px, 1vw, 15px); text-align: left;
+  padding: 11px 6px 11px 13px; min-height: clamp(56px, 10.5vh, 90px);
+}
+.team-select:hover { background: #ffffff0b; }
+.team-token {
+  width: clamp(31px, 3.3vw, 48px); aspect-ratio: 1; display: grid; place-items: center;
+  flex: none; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--team) 31%, transparent);
+  background: color-mix(in srgb, var(--team) 13%, transparent); color: var(--team);
+  font-weight: 800; font-size: clamp(.9rem, 1.38vw, 1.2rem);
+}
+.team-meta { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.87rem, 1.4vw, 1.28rem); font-weight: 750; }
+.team-state { color: var(--muted); font-size: .68rem; }
+.team-card.active .team-state { color: var(--team); font-weight: 750; }
+.team-score {
+  color: var(--text); font-size: clamp(1.45rem, 2.55vw, 2.35rem); line-height: 1; font-weight: 830;
+  font-variant-numeric: tabular-nums; letter-spacing: -.05em; flex: none; transform-origin: right center;
+}
+.team-score.pop, .score-now.pop { animation: score-pop .44s ease-out; }
+.score-now { --team: var(--mint); transform-origin: left center; }
+@keyframes score-pop { 38% { transform: scale(1.21); opacity: .68; color: var(--team); } }
+.team-tools { display: grid; gap: 4px; }
+.team-tool {
+  display: grid; place-items: center; width: 32px; min-height: 24px;
+  border: 1px solid #43516b; border-radius: 6px; background: #090f2250;
+  color: #d3def4; font-size: .9rem; font-weight: 800;
+}
+.team-tool .icon { width: 13px; height: 13px; }
+.team-tool:hover { color: #fff; background: #354865; border-color: #8da8cf; }
+
+.board-section {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  margin-top: clamp(14px, 2.7vh, 26px);
+}
+.board-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+}
+.board-head h2 { font-size: clamp(1.12rem, 1.8vw, 1.55rem); margin: 0; letter-spacing: -.025em; }
+.board-status { display: flex; align-items: center; gap: 9px; color: #c6d2e9; white-space: nowrap; }
+.board-status progress {
+  width: clamp(45px, 7vw, 96px); appearance: none; height: 5px; border: 0; border-radius: 8px; overflow: hidden;
+  background: #26354e; accent-color: var(--mint);
+}
+progress::-webkit-progress-bar { background: #26354e; }
+progress::-webkit-progress-value { background: var(--mint); }
+progress::-moz-progress-bar { background: var(--mint); }
+.board {
+  display: grid; grid-template-rows: repeat(5, minmax(0, 1fr));
+  flex: 1; min-height: 0; gap: clamp(6px, 1.05vh, 12px);
+}
+.board-row {
+  min-height: 0; display: grid; grid-template-columns: minmax(176px, 1.65fr) repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, .75vw, 13px);
+}
+.category {
+  display: flex; align-items: center; gap: clamp(9px, 1.05vw, 17px);
+  min-width: 0; padding: 7px clamp(9px, 1.15vw, 17px);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 13%, #172038), #141e35);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, #243450);
+  border-left: 3px solid var(--accent); border-radius: 12px;
+}
+.category .category-icon {
+  width: clamp(33px, 3.35vw, 51px); aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 10px; flex: none; background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.category-icon .icon { width: 56%; height: 56%; }
+.category h3 { margin: 0; font-size: clamp(.92rem, 1.53vw, 1.38rem); line-height: 1.05; font-weight: 750; letter-spacing: -.022em; }
+.tile {
+  position: relative; overflow: hidden; border-radius: 12px; padding: 0; background: #16233d;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, #2a3956);
+  box-shadow: inset 0 1px #ffffff0b, inset 0 -4px #090f223e;
+  display: grid; place-items: center; isolation: isolate;
+  color: var(--text); font-size: clamp(1.25rem, 2.82vw, 2.6rem); letter-spacing: -.045em; font-weight: 800;
+  font-variant-numeric: tabular-nums; transition: transform .18s, border-color .18s, color .18s;
+}
+.tile::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, #263650), transparent 80%);
+  opacity: .82; transition: opacity .18s;
+}
+.tile::after {
+  content: ""; position: absolute; bottom: 7px; width: 22px; height: 2px; border-radius: 4px;
+  background: var(--accent); opacity: .6; transition: transform .18s, opacity .18s;
+}
+.tile:hover:enabled, .tile:focus-visible { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+.tile:hover:enabled::before { opacity: 1; }
+.tile:hover:enabled::after { opacity: 1; transform: scaleX(1.65); }
+.tile:disabled { background: #10192c; border-color: #28364d; color: #8998b0; box-shadow: none; }
+.tile:disabled::before, .tile:disabled::after { opacity: 0; }
+.tile:disabled .icon { width: clamp(19px, 2.2vw, 31px); height: auto; }
+.game-footer {
+  min-height: 35px; margin-top: clamp(9px, 1.7vh, 16px);
+  display: flex; justify-content: space-between; align-items: center; gap: 9px;
+}
+.footer-note { color: var(--muted); margin: 0; font-size: .85rem; }
+.footer-note.finished { color: var(--mint); font-weight: 750; }
+.footer-actions { flex: none; }
+.footer-actions .control { min-height: 34px; padding-block: 7px; }
+
+dialog { color: var(--text); border: 1px solid #41516e; margin: auto; }
+dialog::backdrop { background: #050913dc; backdrop-filter: blur(7px); }
+.question {
+  width: min(calc(100% - 44px), 1390px); max-width: none;
+  height: min(calc(100% - 38px), 930px); height: min(calc(100dvh - 38px), 930px);
+  max-height: none; padding: 0; border-radius: 23px; overflow: auto;
+  background: radial-gradient(ellipse at 76% -32%, #2b3d63 0, transparent 61%), #10192e;
+  box-shadow: 0 25px 95px #0009;
+}
+.question[open] { animation: panel-in .27s cubic-bezier(.21,.72,.22,1) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(.989); } to { opacity: 1; transform: none; } }
+.question-inner { min-height: 100%; display: flex; flex-direction: column; padding: clamp(15px, 2.25vw, 35px); }
+.q-header { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.q-category {
+  display: flex; align-items: center; gap: 12px; color: var(--accent);
+  font-size: clamp(1.02rem, 2.15vw, 1.83rem); font-weight: 800; line-height: 1.08; letter-spacing: -.025em;
+}
+.q-category .icon { width: 29px; height: 29px; }
+.q-points {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 55%, #25334d);
+  background: color-mix(in srgb, var(--accent) 11%, #10192e);
+  font-size: clamp(.72rem, 1.25vw, .95rem); white-space: nowrap; letter-spacing: 0;
+}
+.question .team-strip { margin-top: 13px; }
+.question .team-select { min-height: 56px; padding-block: 6px; }
+.question .team-token { width: 35px; }
+.question .team-score { font-size: clamp(1.2rem, 2.15vw, 1.9rem); }
+.q-main {
+  flex: 1; display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: clamp(16px, 2.65vw, 39px);
+  margin: clamp(13px, 2.2vh, 22px) 0;
+}
+.q-art {
+  width: 100%; aspect-ratio: 1.59; max-height: 100%; margin: 0; overflow: hidden; border-radius: 16px;
+  background: #18233d; border: 1px solid color-mix(in srgb, var(--accent) 24%, #35425f);
+  box-shadow: 0 14px 29px #080c1e58; display: grid; place-items: center;
+}
+.q-art svg { display: block; width: 100%; height: 100%; }
+.q-content { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(7px, 1.45vh, 14px); min-width: 0; }
+.q-content h2 {
+  font-size: clamp(1.45rem, 3.02vw, 3.1rem);
+  line-height: 1.09; letter-spacing: -.04em; margin: 0; text-wrap: pretty;
+}
+.q-content h2.long { font-size: clamp(1.25rem, 2.43vw, 2.55rem); }
+.q-detail { margin: 0; font-size: clamp(1rem, 1.56vw, 1.45rem); line-height: 1.32; color: #dce5fd; white-space: pre-line; }
+.choices { display: grid; gap: 5px; width: 100%; }
+.choice {
+  display: flex; align-items: center; gap: 10px; padding: 6px 9px; min-height: 33px;
+  border: 1px solid #3a4a67; border-radius: 8px; background: #192640;
+  font-weight: 670; font-size: clamp(.93rem, 1.35vw, 1.18rem);
+}
+.choice b { color: var(--accent); font-size: .92em; padding: 0 4px; font-weight: 800; }
+.hint { display: flex; align-items: baseline; gap: 9px; }
+.hint p { margin: 0; color: #d8e0f8; font-weight: 550; line-height: 1.35; }
+.answer {
+  width: 100%; padding: clamp(9px, 1.15vw, 17px); border-radius: 12px; border: 1px solid #76b991;
+  background: #203e3b; animation: panel-in .22s ease-out both;
+}
+.answer h3 { margin: 0; color: var(--mint); font-size: clamp(1.13rem, 2.08vw, 1.85rem); line-height: 1.13; }
+.answer p { margin: 6px 0 0; font-size: clamp(.9rem, 1.3vw, 1.13rem); line-height: 1.35; }
+.answer-example { color: #d0f1da; }
+.q-controls {
+  display: grid; grid-template-columns: auto minmax(75px, 1fr) auto; gap: 11px 16px; align-items: center;
+  padding-top: 12px; border-top: 1px solid #34415c;
+}
+.clock {
+  display: flex; align-items: center; justify-content: center; font-weight: 820; font-size: clamp(1.6rem, 3.1vw, 2.8rem);
+  font-variant-numeric: tabular-nums; letter-spacing: -.05em; line-height: 1; min-width: 2.75ch;
+}
+.clock.urgent, .timer-status.expired { color: #ffad99; }
+.timer-buttons, .round-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.timer-status { min-height: 16px; color: #bdcbe6; font-size: .8rem; font-weight: 700; }
+.timer-meter { grid-column: 1/-1; position: relative; height: 5px; border-radius: 8px; overflow: hidden; background: #354361; }
+.timer-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform-origin: left; }
+.timer-fill.urgent { background: #ff9e8e; }
+.q-close { flex: none; }
+#timer-toggle { min-width: 75px; }
+
+.popup { width: min(490px, calc(100% - 26px)); border-radius: 17px; background: #16213a; padding: 22px 24px; }
+.popup::backdrop { background: #050913b8; backdrop-filter: blur(3px); }
+.popup[open] { animation: panel-in .2s ease-out both; }
+.popup-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.popup h2 { margin: 0; font-size: 1.52rem; line-height: 1.1; overflow-wrap: anywhere; }
+.popup p, .popup li { line-height: 1.43; color: #d4def4; }
+.popup li { margin: 8px 0; }
+.popup ol { padding-inline-start: 22px; }
+.popup-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.popup label { display: block; margin: 14px 0 7px; font-weight: 700; }
+.popup input {
+  display: block; width: 100%; min-height: 42px; padding: 7px 11px; border: 1px solid #7786a7; border-radius: 8px;
+  background: #0e182b; color: var(--text);
+}
+.score-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.score-actions .control { padding-inline: 3px; font-size: .92rem; }
+.score-actions .add { color: #c5ffcf; }
+.score-actions .subtract { color: #ffbfae; }
+.popup .score-now { margin: 12px 0; color: var(--mint); font-weight: 800; font-size: 1.2rem; }
+#score-mode .key-label { margin: 10px 0 6px; }
+
+@media (max-height: 720px) and (min-width: 801px) {
+  .app { padding-top: 17px; padding-bottom: 12px; min-height: 575px; }
+  .app > .team-strip { margin-top: 15px; }
+  .board-section { margin-top: 13px; }
+  .board-head { margin-bottom: 8px; }
+  .question-inner { padding: 14px 22px; }
+  .question .team-strip { margin-top: 8px; }
+  .q-main { margin-block: 10px; }
+}
+@media (max-width: 980px) {
+  .masthead { align-items: center; }
+  .toolbar { padding: 0; }
+  .toolbar .control { padding-inline: 8px; }
+  .q-controls { grid-template-columns: auto 1fr; }
+  .round-buttons { justify-content: flex-end; }
+}
+@media (max-width: 800px) {
+  .app { min-height: min(720px, max(575px, 100dvh)); height: auto; padding-inline: 17px; }
+  .brand-mark { width: 53px; border-radius: 14px; }
+  .brand { gap: 12px; }
+  .masthead { flex-wrap: wrap; }
+  .toolbar { justify-content: flex-start; }
+  .board-section { flex: 1; }
+  .board { grid-template-rows: repeat(5, minmax(59px, 1fr)); }
+  .board-row { grid-template-columns: minmax(127px, 1.55fr) repeat(5, minmax(0, 1fr)); }
+  .category { gap: 6px; }
+  .category .category-icon { width: 27px; }
+  .team-select { min-height: 62px; padding-inline: 8px 2px; }
+  .team-card { padding-right: 5px; }
+  .q-main { grid-template-columns: 1fr; align-content: start; }
+  .q-art { max-width: 550px; margin-inline: auto; }
+  .q-content h2, .q-content h2.long { font-size: clamp(1.45rem, 4.7vw, 2.4rem); }
+  .question { width: calc(100% - 18px); height: calc(100dvh - 20px); border-radius: 17px; }
+  .q-controls { position: sticky; bottom: 0; background: #111b31; padding-block: 8px; row-gap: 5px; }
+  .q-content { min-height: 105px; }
+}
+@media (max-width: 480px) {
+  .app { padding-inline: 9px; }
+  h1 { font-size: clamp(26px, 6.9vw, 32px); }
+  .board-row { grid-template-columns: minmax(84px, 1.65fr) repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .category { padding: 5px; border-left-width: 2px; }
+  .category .category-icon, .team-token { display: none; }
+  .category h3 { font-size: .75rem; }
+  .tile { font-size: clamp(.96rem, 4vw, 1.18rem); }
+  .tile::after { width: 14px; }
+  .team-strip { gap: 5px; }
+  .team-select { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
+  .team-meta { width: 100%; flex: none; gap: 1px; }
+  .team-name { font-size: .76rem; }
+  .team-state { font-size: .62rem; }
+  .team-score { font-size: 1.23rem; }
+  .team-tool { width: 24px; }
+  .footer-note { font-size: .73rem; }
+  .footer-actions .control { padding-inline: 6px; font-size: .73rem; gap: 4px; }
+  .footer-actions .icon { width: 13px; }
+  .q-category { gap: 5px; }
+  .q-category .icon { display: none; }
+  .q-close { padding-inline: 7px; }
+  .q-controls .control { font-size: .76rem; min-height: 33px; padding-inline: 7px; }
+  .round-buttons { grid-column: 1/-1; justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<svg class="stage-lines" viewBox="0 0 810 205" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+  <g fill="none" stroke="currentColor"><path d="M267-12 823 183M335-12l485 170M404-12l416 146M473-12l347 122M543-12l277 97M614-12l206 73M684-12l136 48"/><path d="M326 205 640-14M388 205 702-14M450 205 764-14M512 205 826-14M574 205 888-14" opacity=".65"/></g>
+</svg>
+<main class="app">
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 50 50" fill="none"><path d="M27 4 9 28h14l-2 18 20-25H26l1-17Z" fill="currentColor"/><path d="M42 4v10m-5-5h10M7 35v8m-4-4h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div><span class="eyebrow">Classroom Jeopardy</span><h1>The Big English Showdown</h1></div>
+    </div>
+    <div class="toolbar">
+      <button class="control translucent" type="button" id="rules" data-icon="rules">Rules</button>
+      <button class="control translucent sound-button" type="button">Sound On</button>
+      <button class="control translucent" type="button" id="fullscreen" data-icon="full">Full Screen</button>
+    </div>
+  </header>
+  <div class="team-strip" id="board-teams" aria-label="Team scores"></div>
+  <section class="board-section" aria-labelledby="board-title">
+    <div class="board-head">
+      <h2 id="board-title">Game Board</h2>
+      <div class="board-status"><progress id="progress" max="25" value="0" aria-label="Questions played"></progress><span id="progress-text">0 / 25 played</span></div>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+  <footer class="game-footer">
+    <p class="footer-note" id="board-note">Select a team, then choose a point tile.</p>
+    <div class="footer-actions">
+      <button class="control translucent undo" type="button" data-icon="undo" disabled>Undo Score</button>
+      <button class="control translucent" type="button" id="reset-game" data-icon="reset">Reset Game</button>
+    </div>
+  </footer>
+</main>
+<dialog id="question" class="question" aria-labelledby="prompt">
+  <div class="question-inner">
+    <header class="q-header">
+      <div class="q-category"><span id="q-icon"></span><span id="q-category"></span><span class="q-points" id="q-points"></span></div>
+      <button class="control q-close" type="button" id="back" data-icon="back">Back to Board</button>
+    </header>
+    <div id="question-teams" class="team-strip" aria-label="Team scores and answering team"></div>
+    <div class="q-main">
+      <figure class="q-art" id="art"></figure>
+      <div class="q-content">
+        <h2 id="prompt"></h2>
+        <p class="q-detail" id="detail" hidden></p>
+        <div class="choices" id="choices" hidden></div>
+        <div class="hint" id="hint-area">
+          <button type="button" class="control translucent" id="hint" data-icon="hint" aria-controls="hint-text" aria-expanded="false">Show Hint</button>
+          <p id="hint-text" hidden></p>
+        </div>
+        <section class="answer" id="answer" aria-live="polite" hidden>
+          <h3 id="answer-title"></h3><p id="answer-why"></p><p class="answer-example" id="answer-example" hidden></p>
+        </section>
+      </div>
+    </div>
+    <footer class="q-controls">
+      <div class="clock" id="clock" role="timer" aria-label="Time remaining">1:00</div>
+      <div>
+        <div class="timer-buttons">
+          <button class="control" type="button" id="timer-toggle">Start</button>
+          <button class="control" type="button" id="timer-reset" data-icon="reset">Reset</button>
+          <div class="timer-status" id="timer-status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="round-buttons">
+        <button class="control undo" type="button" data-icon="undo" disabled>Undo Score</button>
+        <button class="control sound-button" type="button">Sound On</button>
+        <button class="control primary" type="button" id="reveal" data-icon="eye">Reveal Answer</button>
+        <button class="control" type="button" id="mark" data-icon="check">Mark as Played</button>
+      </div>
+      <div class="timer-meter" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
+    </footer>
+  </div>
+</dialog>
+<dialog id="popup" class="popup" aria-labelledby="popup-title">
+  <div class="popup-head">
+    <h2 id="popup-title"></h2>
+    <button class="control" type="button" id="close-popup" aria-label="Close" data-icon="close"></button>
+  </div>
+  <div id="rules-mode" hidden>
+    <ol>
+      <li>Click a team card to choose who answers, then select a point tile.</li>
+      <li>Read the question and press <strong>Start</strong>. The team has 60 seconds to talk and give one answer.</li>
+      <li>You can pass the question to any team. The timer keeps going. Press <strong>Reset</strong> to give a full minute.</li>
+      <li>Press <strong>Reveal Answer</strong> to check the answer. Use <strong>±</strong> on a team card to add or take away points. Use the pencil to rename a team.</li>
+      <li>Choose <strong>Mark as Played</strong> when you finish. <strong>Back to Board</strong> leaves the tile available. The highest score wins.</li>
+    </ol>
+    <div class="popup-footer"><button type="button" class="control primary" data-close>Got It</button></div>
+  </div>
+  <form id="rename-mode" hidden>
+    <label for="name-input">Team name</label>
+    <input id="name-input" name="name" maxlength="24" required autocomplete="off">
+    <div class="popup-footer">
+      <button type="button" class="control" data-close>Cancel</button>
+      <button type="submit" class="control primary">Save Name</button>
+    </div>
+  </form>
+  <div id="score-mode" hidden>
+    <p class="score-now" id="score-now"></p>
+    <div class="key-label">Add Points</div><div class="score-actions" id="add-points"></div>
+    <div class="key-label">Take Away Points</div><div class="score-actions" id="subtract-points"></div>
+    <div class="popup-footer">
+      <button type="button" class="control undo" data-icon="undo" disabled>Undo Score</button>
+      <button type="button" class="control primary" data-close>Done</button>
+    </div>
+  </div>
+  <div id="reset-mode" hidden>
+    <p>The scores, team names, and played tiles will go back to their starting values.</p>
+    <div class="popup-footer">
+      <button type="button" class="control" id="cancel-reset" data-close>Cancel</button>
+      <button type="button" class="control danger" id="confirm-reset">Reset Game</button>
+    </div>
+  </div>
+</dialog>
+<div id="announcer" class="sr" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const iconPaths = {
+  rules: '<path d="M4 4.5h6c1 0 2 .6 2 1.6v14c-1-.9-1.8-1.2-3-1.2H4zM20 4.5h-6c-1 0-2 .6-2 1.6v14c1-.9 1.8-1.2 3-1.2h5z"/>',
+  full: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+  small: '<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+  sound: '<path d="M4 9h4l4-4v14l-4-4H4zm11 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+  mute: '<path d="M4 9h4l4-4v14l-4-4H4zm12 1 4 4m0-4-4 4"/>',
+  undo: '<path d="M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 5 5v3"/>',
+  reset: '<path d="M4 12a8 8 0 1 1 2 5.5M4 5v7h7"/>',
+  back: '<path d="m10 6-6 6 6 6m-6-6h16"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.4"/>',
+  edit: '<path d="m15 5 4 4M4 20l1-5L16 4a2.5 2.5 0 0 1 4 4L9 19z"/>',
+  flag: '<path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
+  shapes: '<rect x="3.5" y="4" width="8" height="8" rx="2"/><circle cx="17" cy="7" r="3"/><path d="m16 12 5 8H11ZM4 17h5m-2.5-2.5v5"/>',
+  search: '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5m-12-9.5 1.5 1.5 3-3"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M4 9h16M4 15h16"/>',
+  chat: '<path d="M20 5H4v12h4v4l5-4h7zM8 10h8m-8 3h5"/>',
+  hint: '<path d="M9 18h6m-5 3h4m-6-9a5 5 0 1 1 8 0c-1 1-2 2-2 3h-4c0-1-1-2-2-3Z"/>'
+};
+const icon = name => `<svg class="icon stroke" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]}</svg>`;
+
+const categories = [
+  { name: "Guess the Nationality", color: "#baf7c1", icon: "flag", questions: [
+    { art: "japan", text: "Which country does this flag belong to?", hint: "Look for a red circle on a white flag.", answer: "Japan / Japanese", why: "Japan’s flag has a red circle on a white background. The mountain is Mount Fuji. Accept the country or nationality." },
+    { art: "france", text: "Look at the tower. What is the nationality word for this country?", hint: "The tower is in Paris.", answer: "France / French", why: "The Eiffel Tower is in Paris, the capital of France. Accept the country or nationality." },
+    { art: "brazil", text: "Which country are these football fans cheering for?", hint: "Look for a yellow diamond and a blue circle on the green flag.", answer: "Brazil / Brazilian", why: "The flag of Brazil has a green background, a yellow diamond, and a blue circle. Accept the country or nationality." },
+    { art: "egypt", text: "These visitors are near Giza. Which country are they in?", hint: "One old monument has a lion’s body and a human head.", answer: "Egypt / Egyptian", why: "The pyramids of Giza and the Great Sphinx are in Egypt. Accept the country or nationality." },
+    { art: "netherlands", text: "Name the country and its nationality word.", detail: "Use the windmill, canal, tulips, and flag together.", hint: "Amsterdam is in this country. The nationality word starts with D.", answer: "The Netherlands / Dutch", why: "These scenes are common in the Netherlands, and its flag has red, white, and blue stripes. Accept either form." }
+  ] },
+  { name: "Picture Rebus", color: "#d5baff", icon: "shapes", questions: [
+    { art: "rainbow", text: "Say what you see. Put the two words together.", hint: "The ribbon is tied in a bow.", answer: "Rainbow", why: "RAIN + BOW = RAINBOW." },
+    { art: "toothbrush", text: "What word do these two pictures make?", hint: "The second object is a brush.", answer: "Toothbrush", why: "TOOTH + BRUSH = TOOTHBRUSH." },
+    { art: "starfish", text: "Start at picture 1. Follow the arrow to make one word.", hint: "The first picture is on the right.", answer: "Starfish", why: "Picture 1 is a STAR. Picture 2 is a FISH. STAR + FISH = STARFISH." },
+    { art: "plant", text: "Take away the letters shown, then join what is left.", hint: "Say PLANE and TEA before you cross out the letters.", answer: "Plant", why: "PLANE − E = PLAN. TEA − EA = T. PLAN + T = PLANT." },
+    { art: "bookshelf", text: "Solve all three picture clues to make one word.", detail: "Remove the letters at the end of the words in boxes 2 and 3.", hint: "The middle picture is a SHELL.", answer: "Bookshelf", why: "BOOK + (SHELL − L) + (FISH − ISH) = BOOK + SHEL + F = BOOKSHELF." }
+  ] },
+  { name: "Phrasal Verb Detective", color: "#8edcfa", icon: "search", questions: [
+    { art: "lamp", text: "The room is dark. Complete the sentence.", detail: "“Can you turn ___ the lamp?”", choices: ["off", "on", "down"], hint: "She wants the lamp to make light.", answer: "Turn on", why: "The missing word is on. To turn on a light means to make it start working." },
+    { art: "alarm", text: "The alarm rings. Complete the two-word reply.", detail: "“When my alarm rings, I ___ ___.”", hint: "Use WAKE as your first word.", answer: "Wake up", why: "To wake up means to stop sleeping." },
+    { art: "pencil", text: "Your pencil falls. Put the three words in order.", detail: "“Could you ___ ___ ___ for me?”\nUP  ·  IT  ·  PICK", hint: "The word IT goes between the verb and the particle.", answer: "Pick it up", why: "Pick up means to lift something. Put it between pick and up." },
+    { art: "keys", text: "Which phrase tells Mia what to do?", detail: "“I can’t find my keys. Can you help me ___ them?”", choices: ["look at", "look after", "look for"], hint: "She needs to find something she lost.", answer: "Look for", why: "To look for something means to try to find it." },
+    { art: "bike", text: "Complete the coach’s advice with a two-word verb.", detail: "“You fell, but you can try again. Don’t ___ ___!”", hint: "Start with GIVE. The phrase means to stop trying.", answer: "Give up", why: "To give up means to stop trying. The coach wants the rider to keep trying." }
+  ] },
+  { name: "Around the World of Trivia", color: "#ffe093", icon: "globe", questions: [
+    { art: "mars", text: "Which planet is called the Red Planet?", hint: "Its name starts with M. It’s the fourth planet from the Sun.", answer: "Mars", why: "Dust with iron oxide gives Mars its red color." },
+    { art: "bat", text: "I’m a mammal with wings, and I fly at night. What am I?", hint: "You might see me near a cave at sunset.", answer: "A bat", why: "Bats are mammals. They can fly by flapping their wings. Accept bat or bats." },
+    { art: "basketball", text: "In a standard basketball game, how many players from one team are on the court at a time?", hint: "The answer is the number of fingers on one hand.", answer: "Five players", why: "Each team has five players on the court during regular play." },
+    { art: "pacific", text: "Which ocean lies between Japan and the west coast of the United States?", hint: "It is the largest ocean on Earth.", answer: "The Pacific Ocean", why: "The Pacific Ocean stretches from Asia to the west coast of North America. Accept the Pacific." },
+    { art: "glass", text: "Water drops form outside a glass of ice water. What is this process called?", hint: "Water vapor cools and changes from a gas to a liquid.", answer: "Condensation", why: "Water vapor in the air cools when it touches the cold glass and forms drops." }
+  ] },
+  { name: "Idiom Challenge", color: "#ffb7a5", icon: "chat", questions: [
+    { art: "cake", text: "“That test was a piece of cake!” What does the speaker mean?", choices: ["It was easy.", "It was expensive.", "It was too long."], hint: "Imagine finishing everything in just a few minutes.", answer: "A piece of cake = very easy", why: "If something is a piece of cake, it is very easy to do.", example: "“The first question was a piece of cake.”" },
+    { art: "weather", text: "“I’m feeling under the weather.” How does the person feel?", choices: ["Excited", "A little ill", "Angry"], hint: "They may want to stay home and rest.", answer: "Under the weather = feeling a little ill", why: "You can say this when you feel a bit sick.", example: "“I’m under the weather, so I’ll stay home today.”" },
+    { art: "beans", text: "“Leo spilled the beans about the party.” What did Leo do?", hint: "It was a surprise until Leo said something.", answer: "He told people the secret.", why: "To spill the beans means to tell a secret. Accept an answer that says Leo gave away the surprise.", example: "“Please don’t spill the beans about my plan.”" },
+    { art: "ice", text: "Finish the line with an idiom that uses ICE.", detail: "“Nobody knew each other, so I told a joke to ___.”", hint: "Use the verb BREAK. Think about making people feel relaxed.", answer: "Break the ice", why: "To break the ice means to help people relax and start talking.", example: "“We played a quick game to break the ice.”" },
+    { art: "bush", text: "Finish the mini-dialogue with an idiom that uses BUSH.", detail: "“I, um… I wanted to ask…”\n“Don’t ___! Just tell me what you need.”", hint: "Use these words: AROUND / BUSH / BEAT / THE.", answer: "Beat around the bush", why: "To beat around the bush means to avoid saying what you really mean.", example: "“Stop beating around the bush and tell me what happened.”" }
+  ] }
+];
+
+// All illustrations are built into this file. Each scene uses a 600 × 376 canvas.
+function illustration(alt, top, bottom, scene) {
+  return `<svg viewBox="0 0 600 376" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="art-sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+    <rect width="600" height="376" fill="url(#art-sky)"/>${scene}
+  </svg>`;
+}
+function person(x, y, scale, skin, shirt, pants, hair, pose = "stand") {
+  const arms = {
+    stand: "M-16 2q-8 15-11 37m42-37q8 16 10 36",
+    wave: "M-16 2q-8 15-11 37m42-37q17 6 24-23",
+    point: "M-16 2q-8 15-11 37m42-37q14-3 29-17",
+    carry: "M-16 2q-8 15-11 37m42-37q7 23 27 22"
+  };
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <ellipse cy="108" rx="28" ry="6" fill="#161e34" opacity=".18"/>
+    <path d="M-10 46q-1 27-4 56m23-56q1 31 5 56" stroke="${pants}" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-15 103h-9m38 0h9" stroke="#22304b" stroke-width="9" stroke-linecap="round"/>
+    <path d="${arms[pose]}" stroke="${skin}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M-16-3q16-8 32 0l4 19-6 3 2 31h-32l2-31-6-3z" fill="${shirt}"/>
+    <path d="M-5-8v8q5 5 10 0v-8" fill="${skin}"/>
+    <rect x="-13" y="-35" width="26" height="29" rx="11" fill="${skin}"/>
+    <path d="M-13-21q-4-18 12-18 16-1 15 15-10 0-16-8-4 6-11 11" fill="${hair}"/>
+    <circle cx="-4" cy="-21" r="1.45" fill="#29283a"/><circle cx="5" cy="-21" r="1.45" fill="#29283a"/>
+    <path d="M-4-15q4 4 8 0" fill="none" stroke="#593c45" stroke-width="1.2" stroke-linecap="round"/>
+  </g>`;
+}
+function flagMount(x, y, design) {
+  return `<g transform="translate(${x} ${y})"><path d="M0-6v146" stroke="#34445a" stroke-width="5" stroke-linecap="round"/><circle cy="-7" r="5" fill="#ffe3a3"/>${design}</g>`;
+}
+function diamond(x, y, radius, color = "#fff1c3") {
+  return `<path d="M${x} ${y-radius}q2 ${radius-2} ${radius} ${radius}-${radius-2} 2-${radius} ${radius}-2-${radius-2}-${radius}-${radius} ${radius-2}-2 ${radius}-${radius}Z" fill="${color}"/>`;
+}
+const countryArt = {
+  japan: () => illustration("People in a blossom park, a snow-capped mountain, a red gate, and a white flag with a red circle", "#365780", "#f8bfc8", `
+    <circle cx="434" cy="111" r="78" fill="#fff0d8" opacity=".64"/>
+    <path d="M0 247q53-39 111-31l57-28 44 29 56-24 104 57zM375 242l67-34 42 16 64-23 52 25v39z" fill="#838ab2"/>
+    <path d="M94 268c68-30 126-92 161-153l28-13 36 13c45 65 89 120 157 153z" fill="#555d87"/>
+    <path d="M221 168q14-24 34-53l28-13 36 13 33 52-34-12-13 10-13-18-16 13-16-11-22 9z" fill="#fff5ed"/>
+    <path d="M0 240q84-11 154 18t155 10 291-21v129H0z" fill="#65799a"/>
+    <path d="M0 296q91-29 183 0 191 31 417-12v92H0z" fill="#b07d93"/>
+    <path d="M0 330q72-32 175-26 85 4 142 31 87 33 283-19v60H0z" fill="#e9a9b0"/>
+    <g fill="none" stroke="#f8c2c4" stroke-width="4" opacity=".8"><path d="M185 288h69m134-8h88m-208 17h97m123-7h39"/></g>
+    <g transform="translate(386 227)" fill="#bf424e"><path d="M0 5h12v83H0zm77 0h12v83H77zM-11 19h112v9H-11z"/><path d="M-19 0Q8 10 43 6q37 3 63-6l-5 11H-13z"/><path d="M-10 10h106v7H-10z" fill="#572d4a"/></g>
+    <path d="M0 3q49 10 77 52 40 26 106 22M28 23q18 27 9 52" fill="none" stroke="#49364e" stroke-width="13" stroke-linecap="round"/>
+    <g fill="#f3a6c2"><circle cx="7" cy="24" r="25"/><circle cx="40" cy="15" r="30"/><circle cx="71" cy="40" r="26"/><circle cx="105" cy="54" r="22"/><circle cx="144" cy="68" r="21"/><circle cx="34" cy="66" r="21"/><circle cx="176" cy="69" r="16"/></g>
+    <g fill="#ffcedc"><circle cx="28" cy="11" r="13"/><circle cx="75" cy="38" r="13"/><circle cx="108" cy="46" r="11"/><circle cx="145" cy="62" r="11"/><circle cx="31" cy="70" r="9"/><circle cx="190" cy="87" r="4"/><circle cx="105" cy="104" r="5"/><circle cx="214" cy="94" r="4"/></g>
+    ${flagMount(474, 59, '<rect x="2" width="101" height="66" rx="4" fill="#fff7ee"/><circle cx="52" cy="33" r="18" fill="#d53e59"/>')}
+    ${person(105, 269, .76, "#d8a37f", "#5675a9", "#324160", "#252741", "point")}
+    ${person(160, 277, .69, "#eabb9f", "#9a425f", "#55405a", "#322635")}
+    ${person(203, 286, .61, "#af7762", "#efd587", "#555574", "#30283c", "wave")}
+  `),
+  france: () => illustration("Visitors stand near a river and a tall iron tower with a wide base and a narrow top", "#4e739b", "#f5a888", `
+    <circle cx="105" cy="105" r="52" fill="#ffdca1" opacity=".8"/>
+    <path d="M0 223h43v-34h47v12h21v-25l24-19 23 19v20h20v-36h48v69h152v-44l26-24 31 24v58h27v-54h38v13h24v-35h42v36h34v70H0z" fill="#777493"/>
+    <path d="M0 255h600v121H0z" fill="#667b99"/><path d="M0 271q174-21 327 0l273-1v15q-169 29-334 15-177-15-266 7z" fill="#a89ab1"/>
+    <path d="M0 344q229-49 600-21v53H0z" fill="#bf8d87"/><path d="M0 339q283-35 600-19" fill="none" stroke="#f4ba98" stroke-width="6"/>
+    <g transform="translate(302 15)"><path d="M0 0v32m-11 28h22m-17-26h12L0 15z" stroke="#303650" stroke-width="4" fill="#303650"/>
+    <path d="M-7 42Q-29 190-87 263h28q59-67 118 0h28Q29 190 7 42z" fill="#34374f"/>
+    <path d="M-52 207h104m-91-25h78m-61-62h44M-80 258h160" stroke="#747088" stroke-width="5"/>
+    <path d="m-37 184 58-64m15 65-57-65m-30 88 88-24m16 24-91-23M-12 91l17-37m7 37L-5 53" stroke="#a6919b" opacity=".9" stroke-width="3"/>
+    <path d="M-48 207h96m-89-29h82m-65-61h48" stroke="#292d44" stroke-width="7"/></g>
+    <g fill="#486c6c"><path d="M20 259q-14-13 10-27-1-20 23-22 25-2 28 15 26-1 32 21 3 17-13 22H30zm419 3q-7-16 14-23-4-24 29-26 23 0 25 16 32-3 35 23l-11 15z"/></g>
+    <path d="M0 326h600" stroke="#465170" stroke-width="4"/><path d="M39 326v28m49-28v23m46-23v19m346-19v17m51-17v21m45-21v25" stroke="#495673" stroke-width="4"/>
+    <g transform="translate(495 91)"><path d="M0 0v144" stroke="#575571" stroke-width="4"/><rect width="69" height="47" rx="3" fill="#fff3ed"/><path d="M0 0h23v47H0z" fill="#3876c4"/><path d="M46 0h23v47H46z" fill="#d74b60"/></g>
+    ${person(165, 277, .75, "#bd866e", "#e196ab", "#494763", "#373047", "point")}
+    ${person(109, 286, .68, "#f0bd9c", "#ffcc7c", "#344e6d", "#774b50")}
+    ${person(442, 287, .69, "#dda584", "#6791b5", "#3b4d64", "#504554", "wave")}
+  `),
+  brazil: () => illustration("Three football fans in a stadium with a green flag showing a yellow diamond and blue circle", "#15495c", "#45a094", `
+    <path d="M0 41q300-130 600 0v94Q300 28 0 135z" fill="#193952"/>
+    <g fill="#dfffee" opacity=".8"><rect x="34" y="46" width="120" height="9" rx="4"/><rect x="240" y="25" width="120" height="9" rx="4"/><rect x="446" y="46" width="120" height="9" rx="4"/></g>
+    <path d="M0 133q300-108 600 0v87q-300-52-600 0z" fill="#596c85"/><path d="M0 150q300-96 600 0m-600 19q300-88 600 0m-600 19q300-80 600 0" fill="none" stroke="#9ed9c8" opacity=".55" stroke-width="7" stroke-dasharray="3 12"/>
+    <path d="M0 220q300-47 600 0v156H0z" fill="#398669"/><path d="M0 268q300-47 600 0v42q-300-47-600 0z" fill="#529a73"/>
+    <path d="M0 273q300-50 600 0m-305-73 3 176m-94-144q90-54 190 0 29 41-95 46-135-1-95-46z" fill="none" stroke="#b3dfae" stroke-width="3" opacity=".55"/>
+    ${flagMount(245, 61, '<rect x="3" width="173" height="112" rx="5" fill="#16895b"/><path d="m18 56 71-41 71 41-71 41z" fill="#f5d550"/><circle cx="89" cy="56" r="27" fill="#23509c"/><path d="M65 49q21-2 48 14" stroke="#f5fcf3" stroke-width="5" fill="none"/><g fill="#f5fcf3"><circle cx="83" cy="60" r="1.6"/><circle cx="89" cy="69" r="1.6"/><circle cx="100" cy="66" r="1.6"/><circle cx="94" cy="57" r="1.4"/></g>')}
+    <path d="M0 339q300-28 600 0v37H0z" fill="#346d65"/>
+    ${person(147, 228, 1.19, "#9b6757", "#f6d450", "#315e70", "#242a3d", "wave")}
+    ${person(267, 233, 1.15, "#c99572", "#e9c753", "#2c5371", "#4c3b44", "wave")}
+    ${person(403, 227, 1.2, "#ebba95", "#3a9d78", "#303f5c", "#48374a", "point")}
+    <path d="M126 224h30l-3 9h-24zm123 2h31l-5 10h-22z" fill="#47886e"/>
+    <g transform="translate(492 310)"><circle r="24" fill="#fff6d7"/><path d="m0-9 9 7-4 11H-6l-3-11zm-21 1 7-5 4-8m14-2 4 8 12 6m1 18-12 3-3 10m-12 0-5-9-11-4" stroke="#3c5166" stroke-width="4" fill="#3c5166"/></g>
+  `),
+  egypt: () => illustration("Visitors on a desert path beside three pyramids and a large monument with a lion body and human head", "#648fb1", "#f3c692", `
+    <circle cx="464" cy="91" r="43" fill="#ffe2a9"/>
+    <path d="M0 225q93-55 171-20 90 40 180 3 160-32 249 29v139H0z" fill="#e4ad77"/>
+    <g><path d="M22 255 185 88l108 158z" fill="#eebc78"/><path d="m185 88 108 158-60 13z" fill="#bc845f"/><path d="m207 243 107-122 111 126z" fill="#f7d190"/><path d="m314 121 111 126-66 4z" fill="#c49162"/><path d="m380 247 101-99 90 127z" fill="#eeb875"/><path d="m481 148 90 127-42 5z" fill="#bd875d"/></g>
+    <g stroke="#9b745f" stroke-width="2" opacity=".36"><path d="M85 198h147m-118-29h103m-76-28h57m36 78h162m-138-29h114m-88-28h64m81 47h90"/></g>
+    <path d="M0 266q172-29 299-3 139 24 301 6v107H0z" fill="#ebbd82"/><path d="M0 339q114-28 244-14t356-22v73H0z" fill="#ce936e"/>
+    <g transform="translate(322 202)"><path d="M0 112h235v12H0z" fill="#aa705b"/><path d="M49 84q26-31 79-32 37-3 61 17l31 11-6 30H0l12-12 42-6z" fill="#c99066"/>
+    <path d="M66 85 60 44q-4-18 6-22V9q2-11 18-11h14q17 2 18 13l8 43-18-6-5 28z" fill="#d9a77b"/>
+    <path d="M66 19h36v22l-8 12H77L71 36z" fill="#edc18b"/>
+    <path d="M63 17h45M66 9h39m-22 22h8m-20 20 5 21m32-22v19M116 92h87m-151 7h46" stroke="#a97559" stroke-width="3" stroke-linecap="round"/>
+    <path d="M2 113v-7l58-13h55v20z" fill="#dfac7d"/></g>
+    ${person(109, 259, .84, "#c89274", "#6e87a8", "#465671", "#4a3841", "point")}
+    ${person(169, 277, .71, "#e4b795", "#b95a5b", "#5b536c", "#513d42", "carry")}
+    ${person(215, 285, .64, "#996859", "#586e68", "#494357", "#3c3741")}
+  `),
+  netherlands: () => illustration("People beside a bicycle and a canal with a windmill, narrow brick houses, and tulips", "#4b89a6", "#f2c4a9", `
+    <circle cx="465" cy="67" r="41" fill="#ffe8b5" opacity=".7"/>
+    <path d="M0 208q108-22 200-17l143 14 257-14v185H0z" fill="#758e77"/>
+    <g transform="translate(73 52)"><path d="m30 77-15 123h131L121 77z" fill="#a45e5c"/><path d="M17 79 77 25l56 54z" fill="#52475e"/><path d="M59 156h31v44H59z" fill="#4a4961"/><path d="M38 119h14v21H38zm64 0h15v21h-15z" fill="#ffd69b"/>
+    <g transform="translate(76 78) rotate(26)" stroke="#f5e3b3" stroke-width="3"><path d="M-91 0H91M0-91V91" stroke="#434660" stroke-width="7"/><path d="M8 2h81v17H8zM-2 8v81h-17V8zM-8-2h-81v-17h81zM2-8v-81h17v81z" fill="#525672"/><path d="M25 3v16m17-16v16m17-16v16m17-16v16M-3 25h-16m16 17h-16m16 17h-16m16 17h-16M-25-3v-16m-17 16v-16m-17 16v-16m-17 16v-16M3-25h16m-16-17h16m-16-17h16m-16-17h16"/></g><circle cx="76" cy="78" r="8" fill="#557087"/></g>
+    <g transform="translate(330 111)"><path d="M0 35 33 3l30 32v85H0z" fill="#a16064"/><path d="M65 24h8V9h9V0h34v9h9v15h10v96H65z" fill="#c17a61"/><path d="m137 35 29-25 31 25v85h-60z" fill="#6e6380"/><path d="M199 28h11V16h12V6h25v10h12v12h11v92h-71z" fill="#a75e58"/>
+    <g fill="#ffdcaa"><path d="M12 47h15v16H12zm24 0h15v16H36zm-24 23h15v18H12zm24 0h15v18H36zM77 39h16v19H77zm31 0h16v19h-16zM77 66h16v19H77zm31 0h16v19h-16zm42-20h13v19h-13zm23 0h13v19h-13zm-23 26h13v16h-13zm23 0h13v16h-13zm41-28h15v18h-15zm27 0h15v18h-15zm-27 26h15v18h-15zm27 0h15v18h-15z"/></g></g>
+    <path d="M0 242q193-26 306 0 77 16 294-12v146H0z" fill="#5992a1"/><path d="M0 253q195-22 329 3t271-10m-518 35 90-6m139 12 115-5m-190 16 139-5m128-22 57-5" stroke="#bbe1d6" stroke-width="4" fill="none" opacity=".62"/>
+    <path d="M0 304q190 20 330-4 148-30 270-7v83H0z" fill="#ca9793"/>
+    <path d="M0 312q158 23 299 4 165-30 301-13" stroke="#ebc2a1" stroke-width="6" fill="none"/>
+    ${flagMount(271, 88, '<path d="M2 0h65v15H2z" fill="#c85662"/><path d="M2 15h65v15H2z" fill="#fff5e7"/><path d="M2 30h65v15H2z" fill="#405d9a"/>')}
+    ${person(387, 274, .81, "#a7705a", "#eac476", "#3c536f", "#373043", "carry")}
+    ${person(446, 266, .87, "#ecc2a0", "#6183a8", "#4b4d6b", "#6c4c45", "point")}
+    <g transform="translate(269 330)" fill="none" stroke="#423a58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="9" r="21"/><circle cx="74" cy="9" r="21"/><path d="M0 9l25-34 15 34H0l62-29-6-18h12M40 9h13M17-25h19M62-20 74 9" stroke="#544d6d"/></g>
+    <g stroke="#526c5c" stroke-width="4"><path d="M36 359v-31m22 31v-24m26 24v-35m27 35v-28m34 29v-22m382 22v-31m22 31v-24m23 24v-34"/></g>
+    <path d="M23 313q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm22 8q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm26-11q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm27 7q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm34 7q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm382-8q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm22 7q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12zm23-10q5-4 13 4 7-8 13-4v9q-1 12-13 11-13-1-13-12z" fill="#a74770"/>
+  `)
+};
+
+const objects = {
+  rain: '<path d="M38 111Q12 109 14 85q2-24 26-27 4-32 42-30 29 3 37 32 29-1 30 27 1 24-24 24z" fill="#8a9fd2"/><path d="M31 132l-8 17m39-17-8 17m40-17-8 17m41-17-8 17" stroke="#86e8ff" stroke-width="9" stroke-linecap="round"/>',
+  bow: '<path d="M77 99q-29-42-58-31-18 7-12 28 6 30 70 13m14-10q29-42 58-31 18 7 12 28-6 30-70 13M72 108l-27 42 18-2 8 12 15-48m6-4 27 42-18-2-8 12-15-48" fill="#ee83af"/><path d="M24 90q21 5 51 14m67-14q-21 5-51 14" stroke="#bb5888" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="71" y="91" width="26" height="28" rx="8" fill="#ffafcf"/>',
+  tooth: '<path d="M85 46q-37-23-54 1-16 22 0 58 7 16 10 35 4 29 20 23 10-4 15-30 4-22 10-22 7 0 11 22 5 26 15 30 15 6 20-23 4-17 10-36 15-42-2-59-17-20-55 1z" fill="#fff0e8"/><path d="M85 47q25 16 43 7" fill="none" stroke="#b8a9cd" stroke-width="5" stroke-linecap="round"/>',
+  brush: '<path d="M48 85h39l59 14q11 2 10 12-1 9-12 9l-72-7H48Z" fill="#4faeae"/><path d="M21 64v85m12-85v85m12-85v85m12-85v85m12-85v85" stroke="#fbce8d" stroke-linecap="round" stroke-width="8"/><rect x="51" y="69" width="22" height="72" rx="8" fill="#91e4cf"/><path d="M92 102l42 9" stroke="#adf1e0" stroke-width="3" stroke-linecap="round"/>',
+  star: '<path d="m84 28 18 39 43 6-31 30 7 44-37-21-38 21 8-44-32-30 43-6z" fill="#ffda83" stroke="#feebbc" stroke-width="5" stroke-linejoin="round"/>',
+  fish: '<path d="M116 78 150 55v65l-34-21c-18 39-78 42-106-12 32-54 90-49 106-9z" fill="#60cbd8"/><path d="M52 61q20-19 39-14L81 67M56 112q15 12 31 17l-2-15" fill="#51a8c4"/><path d="M48 69q14 20 0 38" fill="none" stroke="#4e9ebb" stroke-width="4"/><circle cx="34" cy="85" r="6" fill="#202a4c"/><circle cx="32" cy="83" r="2" fill="#f4f2eb"/>',
+  plane: '<path d="m100 34-15 6-9 37-36 15-21-8-10 7 19 19 24 6 30-8 27 40 13-4-12-45 40-15q13-4 10-14-4-7-16-5l-44 10z" fill="#ffecdc" stroke="#cfbdda" stroke-width="3" stroke-linejoin="round"/><path d="m49 101 93-26" stroke="#797caf" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 7"/>',
+  tea: '<path d="M122 84h17a16 16 0 0 1 0 33h-21" stroke="#f3e8df" stroke-width="8" fill="none"/><ellipse cx="81" cy="139" rx="73" ry="12" fill="#a3c9e8"/><path d="M28 78h104q-2 52-40 58H70q-37-8-42-58" fill="#fff0ec"/><ellipse cx="79" cy="78" rx="51" ry="10" fill="#c5815e"/><path d="M70 57q-16-11-5-25m27 25q-14-11-3-26" stroke="#e1d7ea" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M101 83v24" stroke="#497c74" stroke-width="3"/><rect x="94" y="105" width="15" height="16" rx="2" fill="#88bba3"/>',
+  book: '<path d="M27 48h98q18 0 18 19v69H37q-16 0-16-16V60z" fill="#9dd9ed"/><path d="M27 51q-11 2-11 16v67q0 12 14 12h110v-20H37q-11 0-11-9 0-10 11-10h106V49H34z" fill="#69aabc"/><path d="M37 112h109v22H37q-14 0-14-11t14-11z" fill="#fff1dd"/><path d="M42 119h97m-98 8h90" stroke="#c8bdd0" stroke-width="2"/><rect x="55" y="61" width="58" height="27" rx="5" fill="#dff5eb"/><path d="M62 73h42" stroke="#88b3c0" stroke-width="3"/>',
+  shell: '<path d="M66 137C29 116 5 93 14 75q6-14 22-12-3-19 19-23 11-4 20 7 10-15 24-12 22 5 22 25 16-4 27 9 15 20-7 40-18 19-56 35z" fill="#ffb5a9"/><path d="M76 134 32 78m48 52L56 54m28 75 1-78m4 78 24-66m-19 69 44-49" stroke="#d67882" stroke-width="4" stroke-linecap="round"/><path d="m61 133 38-3 8 11-45 7z" fill="#e59498"/>'
+};
+function rebus(alt, parts, reverse = false) {
+  const wide = parts.length === 2;
+  const width = wide ? 217 : 153;
+  const left = wide ? [58, 325] : [30, 223, 416];
+  const cards = parts.map(({ picture, remove, order }, i) => `
+    <g transform="translate(${left[i]} 62)">
+      <rect width="${width}" height="245" rx="20" fill="#34305a" stroke="#776aa2" stroke-width="2"/>
+      <path d="M19 220h${width - 38}" stroke="#9482bd" opacity=".35" stroke-width="2"/>
+      <g transform="translate(${wide ? 25 : 8} ${remove ? 19 : 31}) scale(${wide ? 1 : .83})">${objects[picture]}</g>
+      ${remove ? `<text x="${width / 2}" y="201" text-anchor="middle" font-size="39" font-family="Arial,sans-serif" font-weight="bold" fill="#ffb7cf">− ${remove}</text>` : ""}
+      ${order ? `<circle cx="24" cy="25" r="17" fill="#e9d8ff"/><text x="24" y="32" text-anchor="middle" font-size="22" font-family="Arial,sans-serif" font-weight="bold" fill="#44305e">${order}</text>` : ""}
+    </g>
+  `).join("");
+  const signs = reverse
+    ? '<path d="M316 181h-32m13-13-13 13 13 13" stroke="#f3ddff" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+    : (wide ? [300] : [203, 397]).map(x => `<path d="M${x - 9} 181h18m-9-9v18" stroke="#f3ddff" stroke-width="5" stroke-linecap="round"/>`).join("");
+  return illustration(alt, "#2a2549", "#4b396c", `
+    <path d="M0 328 600 25M0 359 600 56M88 376 600 118" stroke="#a791cc" stroke-width="2" opacity=".13"/>
+    ${diamond(38, 40, 11)}${diamond(560, 333, 14, "#baa5e8")}${cards}${signs}
+  `);
+}
+const rebusArt = {
+  rainbow: () => rebus("A rain cloud plus a ribbon tied in a bow", [{ picture: "rain" }, { picture: "bow" }]),
+  toothbrush: () => rebus("A tooth plus a brush", [{ picture: "tooth" }, { picture: "brush" }]),
+  starfish: () => rebus("Picture 2, a fish, is on the left. An arrow points to it from picture 1, a star, on the right.", [{ picture: "fish", order: 2 }, { picture: "star", order: 1 }], true),
+  plant: () => rebus("An airplane minus E, plus a cup of tea minus E A", [{ picture: "plane", remove: "E" }, { picture: "tea", remove: "EA" }]),
+  bookshelf: () => rebus("A book, plus a seashell minus L, plus a fish minus I S H", [{ picture: "book" }, { picture: "shell", remove: "L" }, { picture: "fish", remove: "ISH" }])
+};
+
+function speech(x, y, width, label, fill = "#fff0d2") {
+  return `<g transform="translate(${x} ${y})"><path d="M16 0h${width - 32}q16 0 16 16v22q0 16-16 16H56L37 68l5-14H16Q0 54 0 38V16Q0 0 16 0" fill="${fill}"/><text x="${width / 2}" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#263448">${label}</text></g>`;
+}
+function arrow(x1, y1, x2, y2, color, dashed = false) {
+  const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return `<g stroke="${color}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M${x1} ${y1} ${x2} ${y2}" ${dashed ? 'stroke-dasharray="8 10"' : ""}/>
+    <path d="m-15-11 15 11-15 11" transform="translate(${x2} ${y2}) rotate(${angle})"/>
+  </g>`;
+}
+const verbArt = {
+  lamp: () => illustration("A student points to a switched-off floor lamp in a dark living room", "#19243d", "#344163", `
+    <path d="M0 292h600v84H0z" fill="#25314b"/>
+    <rect x="49" y="42" width="160" height="171" rx="9" fill="#142038" stroke="#647495" stroke-width="7"/>
+    <path d="M129 47v160M55 126h150" stroke="#56668a" stroke-width="6"/>
+    <path d="M100 68a28 28 0 1 0 67 38 35 35 0 0 1-28-50 29 29 0 0 0-39 12z" fill="#efdead"/>
+    ${diamond(169, 79, 7)}${diamond(82, 156, 7)}
+    <path d="M33 258q0-20 20-20h140q22 0 22 20v43H33z" fill="#68759c"/><rect x="18" y="273" width="215" height="46" rx="16" fill="#58678d"/><path d="M48 319v19m156-19v19" stroke="#8390ad" stroke-width="8" stroke-linecap="round"/>
+    <path d="M456 165v150" stroke="#9fabbe" stroke-width="7"/><ellipse cx="456" cy="321" rx="50" ry="11" fill="#77859f"/>
+    <path d="M415 115h82l30 60H384z" fill="#a7acc9"/><path d="M425 121h63l22 48H403z" fill="#c1bad0"/>
+    <circle cx="474" cy="194" r="4" fill="#e9c890"/><path d="M474 175v18" stroke="#e9c890" stroke-width="2"/>
+    ${person(316, 215, 1.23, "#d9a487", "#a9d6ca", "#394460", "#312f44", "point")}
+    ${speech(232, 78, 145, "Too dark!")}
+  `),
+  alarm: () => illustration("Two comic panels show a person asleep and then sitting up when the alarm rings", "#2b3d5e", "#355778", `
+    <rect x="19" y="49" width="265" height="277" rx="17" fill="#293755" stroke="#7f9ab8" stroke-width="3"/>
+    <rect x="316" y="49" width="265" height="277" rx="17" fill="#6596ae" stroke="#9bc3cf" stroke-width="3"/>
+    <g fill="#556f8b"><path d="M20 269h262v55H20z"/><path d="M318 269h261v55H318z"/></g>
+    <g fill="#f4dda7"><circle cx="107" cy="116" r="22"/><circle cx="503" cy="115" r="24"/></g><circle cx="119" cy="105" r="21" fill="#293755"/>
+    <path d="M472 70h73v88h-73zm-4 46h77m-39-46v88" stroke="#dbedec" fill="none" stroke-width="4"/>
+    <path d="M32 233h221v55H32zm300 0h221v55H332z" fill="#ba8396"/><path d="M38 287v18m201-18v18m99-18v18m201-18v18" fill="none" stroke="#a8b1c5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M44 215V190m301 25v-25" stroke="#baa8b9" stroke-width="8" stroke-linecap="round"/><rect x="49" y="207" width="67" height="25" rx="10" fill="#eee6ea"/>
+    <rect x="57" y="197" width="40" height="31" rx="13" fill="#d7a180"/><path d="M58 206q4-18 24-13 11 3 12 12-13-3-24 4z" fill="#393652"/>
+    <path d="M88 223q12-12 45-10h103q17 0 17 21v25H77z" fill="#9ba4d8"/>
+    <path d="M398 217q25-18 56 1h89q11 0 11 16v25H394z" fill="#c0c4ed"/>
+    <path d="M385 225q-6-43 23-55 17 0 27 12l12 49" fill="#f1a092"/><rect x="392" y="139" width="35" height="42" rx="14" fill="#d7a180"/>
+    <path d="M390 151q4-20 21-19 14 0 17 17-11-4-20-7-7 9-18 9" fill="#393652"/>
+    <path d="M397 162h2m14 0h2" stroke="#333450" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(531 209)"><circle r="19" fill="#f6cc83" stroke="#864e69" stroke-width="4"/><path d="M0-11v11l7 5M-16-16l-6-7m38 7 6-7M-9 17l-8 11m26-11 8 11" stroke="#864e69" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    ${arrow(286, 142, 310, 142, "#f2e4c7")}
+    ${speech(345, 60, 101, "Ring!")}
+  `),
+  pencil: () => illustration("One student points to a pencil beside a school desk while another student kneels to reach it", "#33435f", "#6e809c", `
+    <path d="M0 256h600v120H0z" fill="#465b78"/><path d="M0 263h600M89 376l79-120m138 120 24-120m162 120-11-120" stroke="#a4b2c8" opacity=".36" stroke-width="3"/>
+    <rect x="44" y="58" width="160" height="115" rx="10" fill="#9badb9" stroke="#bfcada" stroke-width="5"/>
+    <path d="M124 62v106M47 112h151" stroke="#e0dbc9" stroke-width="5"/>
+    <path d="M62 207h198v27H62z" fill="#c28b78"/><path d="M78 234v77m164-77v77" stroke="#263d5b" stroke-width="10" stroke-linecap="round"/><path d="M62 207h198" stroke="#f3b293" stroke-width="7" stroke-linecap="round"/>
+    ${person(206, 173, .97, "#b57c63", "#78c7c6", "#4a5474", "#2a324a", "point")}
+    <g transform="translate(409 222)"><ellipse cx="3" cy="102" rx="76" ry="10" fill="#293b55" opacity=".4"/>
+      <path d="M-6 54q-20 23-10 41l42 2m4-45 28 35 22 7" fill="none" stroke="#333a59" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M-17 99h-14m101 1h17" stroke="#222c46" stroke-width="11" stroke-linecap="round"/>
+      <path d="M8 9q-16 10-24 50l40 12q20-28 11-50z" fill="#eeae9d"/>
+      <path d="m5 22-24 28-25 25" stroke="#e0a985" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <rect x="-4" y="-29" width="34" height="39" rx="13" fill="#e0a985"/><path d="M-5-13q-2-20 19-20 15 1 17 18-3 0-15-7-11 11-21 9" fill="#413647"/></g>
+    <g transform="translate(321 317) rotate(-14)"><path d="M-37 0h63l16 6-16 6h-63z" fill="#f5cd74"/><path d="M26 0l16 6-16 6z" fill="#f3d4ab"/><path d="M37 4l5 2-5 2z" fill="#25324b"/><path d="M-43 0h12v12h-12z" fill="#efa39d"/><path d="M-31 6h56" stroke="#c08761" stroke-width="2"/></g>
+    ${arrow(280, 250, 313, 292, "#ffe8b3", true)}
+  `),
+  keys: () => illustration("A person looks through a bag near a coat rack. A thought bubble shows a set of keys.", "#344869", "#76949e", `
+    <path d="M0 277h600v99H0z" fill="#586c87"/><path d="M0 284h600" stroke="#a4bbc4" stroke-width="5"/>
+    <rect x="400" y="44" width="145" height="246" rx="8" fill="#59688a" stroke="#bec7d5" stroke-width="6"/>
+    <rect x="418" y="62" width="110" height="98" rx="5" fill="#7187a4"/><circle cx="427" cy="196" r="6" fill="#ffe196"/>
+    <path d="M97 130v163m-38 1h76m-38-159h53m-53 27H51" fill="none" stroke="#45475d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M137 137q-11 20-34 19l-8 81h67q5-52-10-91z" fill="#ba7993"/>
+    ${person(235, 202, 1.17, "#edb79a", "#b9d499", "#3b5470", "#684450", "carry")}
+    <path d="M284 248q3-39 25-39 23 0 22 39" fill="none" stroke="#243b58" stroke-width="7"/>
+    <path d="M263 244h90l12 53q2 13-13 15h-84q-15 0-13-16z" fill="#c1a6bf"/><path d="M264 245q44-10 89 0-44 19-89 0" fill="#65728e"/><path d="M279 280h61" stroke="#e4bfd0" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#e7eef5"><circle cx="296" cy="154" r="7"/><circle cx="313" cy="137" r="11"/><ellipse cx="356" cy="94" rx="57" ry="40"/></g>
+    <g transform="translate(353 86) rotate(-28)" fill="none" stroke="#91704b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="12"/><path d="M-5 10v26h12v-9h-5m12-20 13 15 5-6"/></g>
+  `),
+  bike: () => illustration("A coach encourages a rider beside a bicycle on a practice course", "#547f9a", "#97baab", `
+    <circle cx="489" cy="77" r="38" fill="#ffdfa2"/><path d="M0 204q95-100 212-34 80 46 156 14 95-42 232 6v186H0z" fill="#628f86"/>
+    <path d="M0 294q143-87 294-49 135 36 306 7v124H0z" fill="#a9a9b9"/><path d="M0 300q143-87 294-49 135 36 306 7" fill="none" stroke="#e3c4b0" stroke-width="7"/>
+    <path d="M0 354q191-82 304-46 141 42 296 15" fill="none" stroke="#f9e7c2" stroke-width="5" stroke-dasharray="22 14"/>
+    <g transform="translate(133 286) rotate(11)" fill="none" stroke="#374966" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="9" r="36"/><circle cx="126" cy="9" r="36"/><path d="M0 9l42-57 22 57H0l98-49-7-24h24M64 9h15M29-49h29M98-40l28 49" stroke="#46577e"/></g>
+    ${person(356, 207, 1.11, "#b77763", "#f7b880", "#414968", "#342e48", "wave")}
+    ${person(281, 228, .91, "#e4b195", "#b6d5ac", "#52617c", "#534050", "stand")}
+    <path d="M269 209q0-19 13-20 15 1 15 17h-16q-7 7-12 3z" fill="#e3a5bd" stroke="#a5688b" stroke-width="2"/>
+    ${speech(338, 67, 191, "Try again!")}
+  `)
+};
+
+const triviaArt = {
+  mars: () => illustration("A rusty red planet with craters against a dark starry sky", "#151a37", "#312b52", `
+    <g fill="#e2dff3" opacity=".8"><circle cx="103" cy="85" r="2.4"/><circle cx="202" cy="44" r="2"/><circle cx="451" cy="63" r="3"/><circle cx="515" cy="182" r="2"/><circle cx="501" cy="266" r="3"/><circle cx="176" cy="314" r="3"/><circle cx="62" cy="245" r="2"/><circle cx="386" cy="342" r="2.5"/></g>
+    ${diamond(148, 128, 12)}${diamond(551, 84, 9)}${diamond(443, 296, 9)}
+    <circle cx="300" cy="185" r="128" fill="#9c5269" opacity=".25"/>
+    <circle cx="300" cy="185" r="112" fill="#d16d5e"/>
+    <path d="M230 107q34-22 92-6 27 8 47 26l-36 11-19-6-20 11-55-2-23-13zm-35 48q32 18 54 12l41-5 39 17-9 14-31 3-26 29-18 1-26-12-27-20zm124 52q37-15 90-3-6 37-39 67-14 8-33 13l-7-14-34-10 9-21z" fill="#e98b6b"/>
+    <path d="M248 89q32-31 77-13l-26 12-27-1-20 12zm74 186q-21 18-50 16 37 12 70-3z" fill="#f9b48f"/>
+    <g fill="#b85956"><ellipse cx="264" cy="199" rx="19" ry="13"/><ellipse cx="359" cy="224" rx="25" ry="15"/><ellipse cx="328" cy="121" rx="15" ry="8"/><ellipse cx="232" cy="150" rx="12" ry="8"/></g>
+    <path d="M333 78q76 62 54 135-21 65-78 83a112 112 0 0 0 24-218z" fill="#773b56" opacity=".23"/>
+  `),
+  bat: () => illustration("A winged animal flies at sunset near a cave", "#22284c", "#927795", `
+    <circle cx="388" cy="122" r="75" fill="#ffe1ad"/>
+    <path d="M0 262 115 189l85 34 63-27 89 56 108-61 140 83v102H0z" fill="#575775"/>
+    <path d="M0 297q113-35 219-14 131 21 381-8v101H0z" fill="#3f4b67"/>
+    <path d="M0 150q59 3 101 50l54 73-24 103H0z" fill="#2b3554"/><path d="M0 243q48-3 83 36 26 26 23 97H0z" fill="#1e2949"/>
+    <g transform="translate(314 187)" fill="#282641"><path d="M0 29Q-19 4-18-21l4-19 14 15 14-15 5 19Q20 4 0 29z"/><path d="M-12 6Q-52-32-118-26q39 19 44 53 21-17 42 13l27-18M12 6q40-38 106-32-39 19-44 53-21-17-42 13L5 22"/><circle cx="-5" cy="-14" r="2" fill="#ffe8c1"/><circle cx="5" cy="-14" r="2" fill="#ffe8c1"/></g>
+    ${diamond(173, 88, 11)}${diamond(523, 124, 8)}${diamond(233, 54, 6)}
+    <path d="M161 292q43-12 90-2m-120 29q98-13 196 0m101-22h93" stroke="#8ba8a7" fill="none" stroke-width="3" opacity=".58"/>
+  `),
+  basketball: () => illustration("A basketball hoop, a ball, and an empty indoor basketball court", "#4e405b", "#bd7f72", `
+    <path d="M0 224h600v152H0z" fill="#ddaa83"/><path d="M0 251h600M0 287h600M0 332h600m-523 44 132-152m29 152 36-152m95 152-36-152m192 152L403 224" stroke="#bd8675" stroke-width="4"/>
+    <path d="M38 271h525m-365 2-38 103m241-103 41 103m-223-86q86-27 164 0 42 46-82 47-124 0-82-47z" fill="none" stroke="#fae0ad" stroke-width="5"/>
+    <rect x="331" y="43" width="186" height="112" rx="8" fill="#a6bbc7" fill-opacity=".72" stroke="#e8e3dd" stroke-width="6"/>
+    <rect x="383" y="95" width="82" height="47" rx="2" fill="none" stroke="#f2e8db" stroke-width="5"/>
+    <path d="m367 146 16 48h68l22-48m-88 7 14 42m8-42 7 42m9-42 7 42m11-42-6 42m22-42-9 42m-72-30h87m-80 13h74" fill="none" stroke="#f6e5ce" stroke-width="3"/>
+    <ellipse cx="420" cy="147" rx="54" ry="9" fill="none" stroke="#ef7f67" stroke-width="7"/>
+    <g transform="translate(205 163) rotate(-21)"><ellipse cx="0" cy="19" rx="62" ry="50" fill="#62375b" opacity=".23"/><circle r="59" fill="#ef9e68"/><path d="M-57 0H57M0-58V58M-41-41q44 42 0 82M41-41q-44 42 0 82" stroke="#883f53" stroke-width="5" fill="none"/></g>
+  `),
+  pacific: () => illustration("A map with a large ocean between the labeled Japan and West Coast, USA", "#264667", "#497da0", `
+    <g stroke="#8db8d0" fill="none" stroke-width="2" opacity=".35"><path d="M0 74h600m-600 77h600m-600 77h600m-600 77h600M102 0v376M202 0v376M302 0v376M402 0v376M502 0v376"/><path d="M0 39Q300-10 600 39M0 351q300 45 600 0"/></g>
+    <path d="M0 0h204l-29 21 15 20-32 29-25 11-17 29-30 5-11 32-35 6-8 36-32-1zm0 213 26-8 35 21 10 24-39-4L0 232zm79 56 26 3 18 39-19 39-42-9-26-22 12-33z" fill="#76b7a2" stroke="#bce2bc" stroke-width="3"/>
+    <path d="M120 100l8-13 13 0-8 12-7 20-9 6 3-16zm-12 25 7-2-3 9-11 6 1-7z" fill="#9ed1aa"/>
+    <path d="M600 0H438l-29 20 42 11-12 20 35 16 15 19-2 26 35 53 1 22 27 26 25 9 25-13zm0 243-21-21-26 17 2 31 17 17-5 31 14 28 19 10z" fill="#76b7a2" stroke="#bce2bc" stroke-width="3"/>
+    <path d="M136 130q171-110 365 2" fill="none" stroke="#ffdf9b" stroke-width="4" stroke-dasharray="7 9"/>
+    <circle cx="134" cy="130" r="8" fill="#ffdf9b" stroke="#263e60" stroke-width="3"/><circle cx="500" cy="132" r="8" fill="#ffdf9b" stroke="#263e60" stroke-width="3"/>
+    <g font-family="Arial,sans-serif" font-size="23" font-weight="bold" fill="#fff0c3"><text x="84" y="162">Japan</text><text x="405" y="168">West Coast, USA</text></g>
+    <path d="M234 243q17-12 34 0t34 0m20 36q17-12 34 0t34 0m-169 19q17-12 34 0t34 0" fill="none" stroke="#aad8e1" stroke-width="4" stroke-linecap="round" opacity=".64"/>
+  `),
+  glass: () => illustration("A clear glass with ice inside and large drops of water on its outside", "#304d66", "#6b9fab", `
+    <circle cx="300" cy="169" r="144" fill="#acd7db" opacity=".18"/><ellipse cx="302" cy="337" rx="151" ry="21" fill="#243b5a" opacity=".3"/>
+    <path d="M192 80q110-31 216 0l-26 223q-3 27-83 27t-82-27z" fill="#d5f6f1" fill-opacity=".18" stroke="#dffaf6" stroke-width="6"/>
+    <path d="M205 156q89-26 190 0l-17 137q-5 25-78 25-72 0-78-25z" fill="#7bc9d8" opacity=".75"/>
+    <ellipse cx="300" cy="157" rx="94" ry="16" fill="#a9e1e1" opacity=".8"/><ellipse cx="300" cy="82" rx="107" ry="17" fill="none" stroke="#dbf4f1" stroke-width="6"/>
+    <g fill="#e2f7ef" fill-opacity=".63" stroke="#eefdf2" stroke-width="3"><rect x="232" y="130" width="53" height="51" rx="8" transform="rotate(-17 259 155)"/><rect x="290" y="122" width="55" height="55" rx="8" transform="rotate(16 317 147)"/><rect x="325" y="161" width="42" height="47" rx="8" transform="rotate(-9 345 183)"/></g>
+    <g fill="#d4f9f1" stroke="#548fab" stroke-width="3"><path d="M255 208q-18 21-18 29a18 18 0 0 0 36 0q0-8-18-29z"/><path d="M337 240q-16 17-16 25a16 16 0 0 0 32 0q0-8-16-25z"/><path d="M374 188q-12 15-12 21a12 12 0 0 0 24 0q0-6-12-21z"/></g>
+    ${arrow(470, 216, 397, 210, "#fff0d1")}${arrow(134, 253, 223, 239, "#fff0d1")}
+    ${diamond(135, 100, 13)}${diamond(462, 134, 10)}
+  `)
+};
+
+const idiomArt = {
+  cake: () => illustration("A big slice of cake covers the corner of a school test with check marks", "#563c61", "#ab677d", `
+    <circle cx="329" cy="188" r="145" fill="#ce8c94" opacity=".35"/>
+    <g transform="translate(163 151) rotate(-15)"><rect x="-84" y="-105" width="167" height="225" rx="8" fill="#fff0db"/><path d="M-58-54H50m-108 42h72m-72 40h110m-110 39h78" stroke="#c7a6a8" stroke-width="4" stroke-linecap="round"/><path d="m-63-57 6 6 12-13m-18 48 6 6 12-13m-18 50 6 6 12-13" stroke="#659584" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <text x="-48" y="-73" fill="#6e4b66" font-family="Arial,sans-serif" font-size="26" font-weight="bold">TEST</text></g>
+    <ellipse cx="372" cy="282" rx="173" ry="46" fill="#7e5775"/><ellipse cx="372" cy="268" rx="170" ry="42" fill="#ead9dc"/><ellipse cx="372" cy="267" rx="129" ry="24" fill="#c9a6c4"/>
+    <path d="m258 173 81-74 147 52v108l-228-20z" fill="#eaae87"/><path d="M259 194l227 20v18l-227-20z" fill="#b66b80"/><path d="M259 216l227 20v12l-227-19z" fill="#ffe2bf"/>
+    <path d="m258 173 81-74 147 52-49 34z" fill="#fff0d7"/><path d="M258 175l179 12 49-34v17l-45 36-181-16z" fill="#f7becc"/>
+    <circle cx="380" cy="131" r="17" fill="#a73d65"/><path d="M381 118q4-24 22-29" stroke="#733f64" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${diamond(511, 111, 12)}${diamond(57, 253, 14)}${diamond(218, 37, 8)}
+  `),
+  weather: () => illustration("A person sits wrapped in a blanket with a tissue and a small rain cloud overhead", "#394561", "#7c718f", `
+    <path d="M0 282h600v94H0z" fill="#525776"/><path d="M0 285h600" stroke="#a59ab2" stroke-width="4"/>
+    <path d="M58 198h170q31 0 31 32v70H36v-76q0-26 22-26z" fill="#a889a1"/><rect x="28" y="248" width="242" height="69" rx="17" fill="#887c9b"/><path d="M52 314v24m189-24v24" stroke="#4b4c72" stroke-width="9" stroke-linecap="round"/>
+    <rect x="131" y="169" width="49" height="58" rx="19" fill="#d8a28d"/><path d="M129 194q-3-28 24-29 27 0 29 27-14-2-29-14-12 12-24 16" fill="#43425f"/>
+    <path d="M92 231q34-26 64-8 22 14 53 11l15 72H86z" fill="#e1a2aa"/><path d="M101 251l111 36m-119-9 122 15m-75-67-13 77m48-66-14 65" stroke="#b77498" stroke-width="4" opacity=".8"/>
+    <path d="M145 196h2m17 0h2m-24 15q9-4 17 1" stroke="#54415c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M188 229l-21-23" stroke="#d8a28d" stroke-width="10" stroke-linecap="round"/><path d="m164 200 15 7-2 17-17-7z" fill="#fff1e9"/>
+    <g transform="translate(101 5) scale(1.13)">${objects.rain}</g>
+    <path d="M370 246h165v58H370z" fill="#b68390"/><path d="M393 305v38m120-38v38" stroke="#624f75" stroke-width="7" stroke-linecap="round"/>
+    <rect x="405" y="213" width="83" height="34" rx="6" fill="#e7bd9f"/><path d="M428 217l5-21 10 8 10-19 13 33z" fill="#fff0df"/>
+    <path d="M512 223h24v19h-24z" fill="#a6c4c0"/><path d="M536 224q15-1 11 10-2 5-11 4" stroke="#a6c4c0" stroke-width="4" fill="none"/>
+  `),
+  beans: () => illustration("A person speaks while a tilted can spills beans beside a wrapped gift", "#523b5c", "#9c6479", `
+    <circle cx="313" cy="176" r="143" fill="#b77d89" opacity=".35"/>
+    <path d="M0 279q258-44 600-4v101H0z" fill="#6b526e"/>
+    ${person(132, 194, 1.4, "#d7a087", "#d3a4bd", "#4d4d71", "#3e304b", "point")}
+    ${speech(116, 65, 122, "Oops!")}
+    <g transform="translate(338 179) rotate(40)"><path d="M-59-50H55v115H-59z" fill="#e7ad93"/><ellipse cx="-2" cy="-50" rx="57" ry="12" fill="#f6ceb2"/><ellipse cx="-2" cy="62" rx="57" ry="17" fill="#94637c"/>
+    <path d="M-59-23H55v55H-59z" fill="#e7ce96"/><text x="-2" y="14" text-anchor="middle" font-size="28" font-weight="bold" font-family="Arial,sans-serif" fill="#754b62">BEANS</text></g>
+    <g fill="#e8a290" stroke="#b26e79" stroke-width="2"><ellipse cx="281" cy="249" rx="12" ry="7" transform="rotate(29 281 249)"/><ellipse cx="303" cy="270" rx="12" ry="7" transform="rotate(-26 303 270)"/><ellipse cx="275" cy="288" rx="12" ry="8"/><ellipse cx="311" cy="311" rx="13" ry="7"/><ellipse cx="267" cy="329" rx="11" ry="7"/><ellipse cx="333" cy="285" rx="11" ry="7"/></g>
+    <g transform="translate(447 243)"><rect width="107" height="74" rx="5" fill="#bda1d6"/><rect x="47" width="15" height="74" fill="#fae0a1"/><rect x="-6" y="-2" width="119" height="18" rx="4" fill="#d7b9e2"/><path d="M55 0q-28-32-40-17-10 12 38 18 39-28 46-15Q107 1 55 0z" fill="#ffe0a6"/></g>
+    ${diamond(479, 119, 13)}${diamond(522, 182, 9)}
+  `),
+  ice: () => illustration("Two comic panels show two quiet people, then the same people smiling and talking", "#443955", "#856284", `
+    <path d="M20 60h264v256H20z" fill="#61516f" stroke="#b48da6" stroke-width="3"/><path d="M316 60h264v256H316z" fill="#98758b" stroke="#efbdb0" stroke-width="3"/>
+    <path d="M20 253h264v63H20zm296 0h264v63H316z" fill="#544963" opacity=".64"/>
+    ${person(79, 207, .83, "#b17b6a", "#b0cbd0", "#464560", "#393245")}
+    ${person(212, 210, .82, "#e8b096", "#f2aa93", "#625470", "#6a4755")}
+    ${person(383, 207, .83, "#b17b6a", "#b0cbd0", "#464560", "#393245", "wave")}
+    ${person(515, 210, .82, "#e8b096", "#f2aa93", "#625470", "#6a4755", "point")}
+    ${speech(96, 100, 107, "…", "#d7cfe0")}${speech(378, 96, 149, "Ha, ha!")}
+    ${arrow(289, 188, 310, 188, "#ffe0b2")}
+  `),
+  bush: () => illustration("Two people in a park. A dashed path loops around a large bush between them.", "#51405f", "#aa7787", `
+    <circle cx="494" cy="79" r="41" fill="#f3c9a1"/><path d="M0 216q137-74 250-31 123 50 350 6v185H0z" fill="#677e79"/>
+    <path d="M0 273q168-24 249 12t351-34v125H0z" fill="#b29399"/>
+    <path d="M150 266q37-80 159-92t142 63q-4 62-136 80t-140-40q-6-42 99-54" fill="none" stroke="#ffe5b2" stroke-width="5" stroke-dasharray="8 10"/>
+    ${arrow(257, 227, 278, 222, "#ffe5b2")}
+    <g transform="translate(300 245)"><ellipse cy="14" rx="95" ry="18" fill="#714f6c" opacity=".34"/>
+    <path d="M-81 12q-16-20 13-42-5-37 29-44 27-6 41 16 20-22 48-11 24 10 23 37 35 10 20 37-9 18-79 15-63 4-95-8z" fill="#476e69"/>
+    <path d="M-69 1q-4-23 23-26-5-23 19-32 20-7 38 14 10-14 30-11 23 2 27 25 20 6 15 26-80-27-152 4z" fill="#75a188"/>
+    <g fill="#b8c59a"><ellipse cx="-36" cy="-31" rx="9" ry="4" transform="rotate(-27 -36 -31)"/><ellipse cx="-14" cy="-16" rx="9" ry="4" transform="rotate(27 -14 -16)"/><ellipse cx="32" cy="-39" rx="8" ry="4"/><ellipse cx="51" cy="-14" rx="8" ry="4" transform="rotate(-27 51 -14)"/></g></g>
+    ${person(101, 225, .95, "#d6a38d", "#b5c1de", "#534f6e", "#3e3452", "point")}
+    ${person(509, 222, .98, "#a36e61", "#e5b689", "#45476b", "#393046", "point")}
+    ${speech(49, 90, 131, "Well…", "#f9dad4")}
+  `)
+};
+const illustrations = { ...countryArt, ...rebusArt, ...verbArt, ...triviaArt, ...idiomArt };
+
+const $ = id => document.getElementById(id);
+const values = [100, 200, 300, 400, 500];
+const total = categories.reduce((sum, category) => sum + category.questions.length, 0);
+const storageKey = "the-big-english-showdown-v1";
+const defaults = sound => ({
+  teams: Array.from({ length: 3 }, (_, i) => ({ name: "Team " + (i + 1), score: 0 })),
+  active: 0,
+  played: [],
+  lastScore: null,
+  sound: sound ?? true
+});
+function loadGame() {
+  const clean = defaults();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (!stored || typeof stored !== "object") return clean;
+    if (Array.isArray(stored.teams) && stored.teams.length === 3) {
+      clean.teams = clean.teams.map((team, i) => {
+        const saved = stored.teams[i];
+        return {
+          name: typeof saved?.name === "string" && saved.name.trim() ? saved.name.trim().slice(0, 24) : team.name,
+          score: Number.isSafeInteger(saved?.score) ? saved.score : 0
+        };
+      });
+    }
+    if ([0, 1, 2].includes(stored.active)) clean.active = stored.active;
+    if (Array.isArray(stored.played)) {
+      clean.played = [...new Set(stored.played.filter(id => Number.isInteger(id) && id >= 0 && id < total))];
+    }
+    if ([0, 1, 2].includes(stored.lastScore?.team) && Number.isSafeInteger(stored.lastScore?.before)) {
+      clean.lastScore = { team: stored.lastScore.team, before: stored.lastScore.before };
+    }
+    if (typeof stored.sound === "boolean") clean.sound = stored.sound;
+  } catch {
+    // The active game still works if the browser blocks local storage.
+  }
+  return clean;
+}
+function saveGame() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(game));
+  } catch {
+    // File URLs and private windows can restrict local storage.
+  }
+}
+let game = loadGame();
+let current = null;
+let popupTeam = null;
+let popupMode = null;
+const board = $("board");
+const question = $("question");
+const popup = $("popup");
+const tileRefs = [];
+const teamViews = [];
+const soundButtons = [...document.querySelectorAll(".sound-button")];
+const undoButtons = [...document.querySelectorAll(".undo")];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function create(tag, className, content) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (content !== undefined) element.textContent = content;
+  return element;
+}
+function addIcon(button, name) {
+  button.insertAdjacentHTML("afterbegin", icon(name));
+}
+function buttonLabel(button, name, label) {
+  button.textContent = label;
+  addIcon(button, name);
+}
+function announce(message) {
+  $("announcer").textContent = message;
+}
+
+document.querySelectorAll("[data-icon]").forEach(button => addIcon(button, button.dataset.icon));
+
+function makeTeams(container) {
+  return game.teams.map((team, index) => {
+    const card = create("div", "team-card");
+    card.dataset.team = index;
+    const select = create("button", "team-select");
+    select.type = "button";
+    const token = create("span", "team-token", index + 1);
+    token.setAttribute("aria-hidden", "true");
+    const meta = create("span", "team-meta");
+    const name = create("span", "team-name");
+    const state = create("span", "team-state");
+    meta.append(name, state);
+    const score = create("span", "team-score");
+    select.append(token, meta, score);
+    select.addEventListener("click", () => {
+      if (game.active === index) return;
+      game.active = index;
+      refreshTeams();
+      saveGame();
+      announce(game.teams[index].name + " is answering.");
+    });
+    const tools = create("div", "team-tools");
+    const rename = create("button", "team-tool");
+    rename.type = "button";
+    addIcon(rename, "edit");
+    rename.addEventListener("click", () => openPopup("rename", index));
+    const adjust = create("button", "team-tool", "±");
+    adjust.type = "button";
+    adjust.addEventListener("click", () => openPopup("score", index));
+    tools.append(rename, adjust);
+    card.append(select, tools);
+    container.append(card);
+    return { card, select, name, state, score, rename, adjust };
+  });
+}
+teamViews.push(makeTeams($("board-teams")), makeTeams($("question-teams")));
+
+function refreshTeams() {
+  teamViews.forEach(strip => strip.forEach((ref, index) => {
+    const team = game.teams[index];
+    const active = game.active === index;
+    ref.card.classList.toggle("active", active);
+    ref.select.setAttribute("aria-pressed", active);
+    ref.select.setAttribute("aria-label", "Select " + team.name + ", " + team.score + " points");
+    ref.name.textContent = team.name;
+    ref.state.textContent = active ? "Answering" : "Waiting";
+    ref.score.textContent = team.score;
+    ref.rename.title = "Rename " + team.name;
+    ref.rename.setAttribute("aria-label", ref.rename.title);
+    ref.adjust.title = "Adjust score for " + team.name;
+    ref.adjust.setAttribute("aria-label", ref.adjust.title);
+  }));
+  undoButtons.forEach(button => { button.disabled = !game.lastScore; });
+  if (popup.open && popupMode === "score") refreshScorePopup();
+}
+function makeBoard() {
+  categories.forEach((category, categoryIndex) => {
+    const row = create("div", "board-row");
+    row.style.setProperty("--accent", category.color);
+    const label = create("div", "category");
+    const emblem = create("span", "category-icon");
+    emblem.innerHTML = icon(category.icon);
+    label.append(emblem, create("h3", "", category.name));
+    row.append(label);
+    category.questions.forEach((item, valueIndex) => {
+      const id = categoryIndex * values.length + valueIndex;
+      const points = values[valueIndex];
+      const tile = create("button", "tile", points);
+      tile.type = "button";
+      const label = category.name + ", " + points + " points";
+      tile.addEventListener("click", () => openQuestion(id, category, item, points));
+      tileRefs[id] = { tile, points, label };
+      row.append(tile);
+    });
+    board.append(row);
+  });
+}
+function refreshBoard() {
+  tileRefs.forEach(({ tile, points, label }, id) => {
+    const played = game.played.includes(id);
+    tile.disabled = played;
+    if (played) tile.innerHTML = icon("check");
+    else tile.textContent = points;
+    tile.setAttribute("aria-label", label + (played ? ", played" : ""));
+  });
+  $("progress").value = game.played.length;
+  $("progress-text").textContent = game.played.length + " / " + total + " played";
+  refreshBoardNote();
+}
+function refreshBoardNote() {
+  const note = $("board-note");
+  const complete = game.played.length === total;
+  note.classList.toggle("finished", complete);
+  if (complete) {
+    const high = Math.max(...game.teams.map(team => team.score));
+    const names = game.teams.filter(team => team.score === high).map(team => team.name);
+    note.textContent = (names.length === 1 ? "Winner: " : "Tie: ") + names.join(", ") + " · " + high + " points";
+  } else {
+    note.textContent = "Select a team, then choose a point tile.";
+  }
+}
+
+const modes = ["rules", "rename", "score", "reset"];
+function openPopup(mode, index = null) {
+  popupMode = mode;
+  popupTeam = index;
+  modes.forEach(name => { $(name + "-mode").hidden = name !== mode; });
+  if (mode === "rename") {
+    $("name-input").setCustomValidity("");
+    $("popup-title").textContent = "Rename Team";
+    $("name-input").value = game.teams[index].name;
+  } else if (mode === "score") {
+    $("popup-title").textContent = "Adjust Score";
+    refreshScorePopup();
+  } else {
+    $("popup-title").textContent = mode === "rules" ? "How to Play" : "Reset Game?";
+  }
+  popup.showModal();
+  if (mode === "rename") {
+    $("name-input").focus();
+    $("name-input").select();
+  } else if (mode === "reset") {
+    $("cancel-reset").focus();
+  }
+}
+function refreshScorePopup() {
+  const team = game.teams[popupTeam];
+  $("score-now").textContent = team.name + " · " + team.score + " points";
+}
+function popScore(element) {
+  element.classList.remove("pop");
+  void element.offsetWidth;
+  element.classList.add("pop");
+}
+function changeScore(index, previous, next) {
+  game.teams[index].score = next;
+  refreshTeams();
+  refreshBoardNote();
+  teamViews.forEach(strip => popScore(strip[index].score));
+  if (popup.open && popupMode === "score" && popupTeam === index) popScore($("score-now"));
+  saveGame();
+  announce(game.teams[index].name + " now has " + next + " points.");
+  playSound(next > previous ? "gain" : "loss");
+}
+function adjustScore(delta) {
+  const before = game.teams[popupTeam].score;
+  const after = before + delta;
+  if (!Number.isSafeInteger(after)) return;
+  game.lastScore = { team: popupTeam, before };
+  changeScore(popupTeam, before, after);
+}
+for (const [id, sign, className] of [["add-points", 1, "add"], ["subtract-points", -1, "subtract"]]) {
+  for (const value of values) {
+    const button = create("button", "control " + className, (sign > 0 ? "+" : "−") + value);
+    button.type = "button";
+    button.addEventListener("click", () => adjustScore(value * sign));
+    $(id).append(button);
+  }
+}
+undoButtons.forEach(button => button.addEventListener("click", () => {
+  if (!game.lastScore) return;
+  const { team, before } = game.lastScore;
+  game.lastScore = null;
+  changeScore(team, game.teams[team].score, before);
+  if (popup.open && popupMode === "score") $("score-mode").querySelector("[data-close]").focus();
+}));
+$("rules").addEventListener("click", () => openPopup("rules"));
+$("reset-game").addEventListener("click", () => openPopup("reset"));
+$("close-popup").addEventListener("click", () => popup.close());
+popup.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => popup.close()));
+$("name-input").addEventListener("input", () => $("name-input").setCustomValidity(""));
+$("rename-mode").addEventListener("submit", event => {
+  event.preventDefault();
+  const name = $("name-input").value.trim();
+  if (!name) {
+    $("name-input").setCustomValidity("Enter a team name.");
+    $("name-input").reportValidity();
+    return;
+  }
+  game.teams[popupTeam].name = name;
+  refreshTeams();
+  refreshBoardNote();
+  saveGame();
+  popup.close();
+});
+$("confirm-reset").addEventListener("click", () => {
+  game = defaults(game.sound);
+  refreshTeams();
+  refreshBoard();
+  saveGame();
+  popup.close();
+  announce("The game has been reset.");
+});
+
+function openQuestion(id, category, item, points) {
+  current = { id, item };
+  question.style.setProperty("--accent", category.color);
+  $("q-icon").innerHTML = icon(category.icon);
+  $("q-category").textContent = category.name;
+  $("q-points").textContent = points + " points";
+  $("art").innerHTML = illustrations[item.art]();
+  $("prompt").textContent = item.text;
+  $("prompt").classList.toggle("long", item.text.length >= 86);
+  $("detail").textContent = item.detail || "";
+  $("detail").hidden = !item.detail;
+  const choices = $("choices");
+  choices.replaceChildren();
+  if (item.choices) {
+    item.choices.forEach((choice, index) => {
+      const option = create("div", "choice");
+      option.append(create("b", "", ["A", "B", "C"][index]), document.createTextNode(choice));
+      choices.append(option);
+    });
+  }
+  choices.hidden = !item.choices;
+  $("hint-area").hidden = false;
+  $("hint-text").hidden = true;
+  $("hint-text").textContent = item.hint;
+  $("hint").setAttribute("aria-expanded", "false");
+  buttonLabel($("hint"), "hint", "Show Hint");
+  $("answer").hidden = true;
+  $("reveal").disabled = false;
+  resetTimer(false);
+  question.showModal();
+  $("prompt").setAttribute("tabindex", "-1");
+  $("prompt").focus({ preventScroll: true });
+}
+function leaveQuestion(markPlayed) {
+  if (!current) return;
+  const id = current.id;
+  if (markPlayed) {
+    game.played.push(id);
+    refreshBoard();
+    saveGame();
+  }
+  resetTimer(false);
+  question.close();
+  $("answer").hidden = true;
+  for (const part of ["answer-title", "answer-why", "answer-example"]) $(part).textContent = "";
+  $("art").replaceChildren();
+  current = null;
+  if (markPlayed) {
+    const next = tileRefs.slice(id + 1).find(({ tile }) => !tile.disabled) || tileRefs.find(({ tile }) => !tile.disabled);
+    (next?.tile ?? $("reset-game")).focus();
+  }
+}
+$("back").addEventListener("click", () => leaveQuestion(false));
+$("mark").addEventListener("click", () => leaveQuestion(true));
+question.addEventListener("cancel", event => {
+  event.preventDefault();
+  leaveQuestion(false);
+});
+$("hint").addEventListener("click", () => {
+  const hint = $("hint-text");
+  hint.hidden = !hint.hidden;
+  $("hint").setAttribute("aria-expanded", !hint.hidden);
+  buttonLabel($("hint"), "hint", hint.hidden ? "Show Hint" : "Hide Hint");
+});
+$("reveal").addEventListener("click", () => {
+  const { answer, why, example } = current.item;
+  $("choices").hidden = true;
+  $("hint-area").hidden = true;
+  $("answer-title").textContent = answer;
+  $("answer-why").textContent = why;
+  $("answer-example").textContent = example ? "Example: " + example : "";
+  $("answer-example").hidden = !example;
+  $("answer").hidden = false;
+  $("reveal").disabled = true;
+  $("mark").focus({ preventScroll: true });
+});
+
+const duration = 60_000;
+let timerState = "ready";
+let remaining = duration;
+let deadline = 0;
+let frame = 0;
+let expiry = 0;
+function renderTimer() {
+  const seconds = Math.ceil(remaining / 1000);
+  const display = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  if ($("clock").textContent !== display) $("clock").textContent = display;
+  $("clock").classList.toggle("urgent", seconds <= 10);
+  $("timer-fill").classList.toggle("urgent", seconds <= 10);
+  const portion = reducedMotion.matches ? seconds / 60 : remaining / duration;
+  $("timer-fill").style.transform = "scaleX(" + portion + ")";
+}
+function renderClockControls() {
+  const labels = {
+    ready: ["Start", ""],
+    running: ["Pause", ""],
+    paused: ["Resume", "Paused"],
+    expired: ["Start", "Time’s up!"]
+  };
+  const [button, status] = labels[timerState];
+  $("timer-toggle").textContent = button;
+  $("timer-toggle").disabled = timerState === "expired";
+  $("timer-status").textContent = status;
+  $("timer-status").classList.toggle("expired", timerState === "expired");
+}
+function stopCallbacks() {
+  cancelAnimationFrame(frame);
+  clearTimeout(expiry);
+}
+function finishTimer() {
+  if (timerState !== "running") return;
+  stopCallbacks();
+  remaining = 0;
+  timerState = "expired";
+  renderTimer();
+  renderClockControls();
+  playSound("time");
+}
+function tick() {
+  remaining = Math.max(0, deadline - performance.now());
+  if (remaining === 0) {
+    finishTimer();
+    return;
+  }
+  renderTimer();
+  frame = requestAnimationFrame(tick);
+}
+function startTimer() {
+  timerState = "running";
+  deadline = performance.now() + remaining;
+  expiry = setTimeout(finishTimer, remaining);
+  frame = requestAnimationFrame(tick);
+  renderTimer();
+  renderClockControls();
+}
+function resetTimer(restart) {
+  stopCallbacks();
+  remaining = duration;
+  timerState = "ready";
+  if (restart) startTimer();
+  else {
+    renderTimer();
+    renderClockControls();
+  }
+}
+$("timer-toggle").addEventListener("click", () => {
+  if (timerState === "running") {
+    const timeLeft = Math.max(0, deadline - performance.now());
+    if (timeLeft === 0) {
+      finishTimer();
+      return;
+    }
+    stopCallbacks();
+    remaining = timeLeft;
+    timerState = "paused";
+    renderTimer();
+    renderClockControls();
+  } else {
+    prepareAudio();
+    startTimer();
+  }
+});
+$("timer-reset").addEventListener("click", () => resetTimer(timerState === "running"));
+
+let audioContext = null;
+let audioOutput = null;
+function prepareAudio() {
+  if (!game.sound) return;
+  if (!audioContext) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    try {
+      audioContext = new Context();
+      audioOutput = audioContext.createGain();
+      audioOutput.connect(audioContext.destination);
+    } catch {
+      return;
+    }
+  }
+  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+}
+const melodies = {
+  gain: [523.25, 659.25],
+  loss: [391.99, 329.63],
+  time: [440, 392]
+};
+function playSound(type) {
+  if (!game.sound) return;
+  prepareAudio();
+  if (!audioOutput) return;
+  melodies[type].forEach((frequency, index) => {
+    const start = audioContext.currentTime + index * .1;
+    const oscillator = audioContext.createOscillator();
+    const envelope = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(.045, start + .018);
+    envelope.gain.exponentialRampToValueAtTime(.0001, start + .19);
+    oscillator.connect(envelope).connect(audioOutput);
+    oscillator.start(start);
+    oscillator.stop(start + .2);
+  });
+}
+function refreshSound() {
+  soundButtons.forEach(button => {
+    buttonLabel(button, game.sound ? "sound" : "mute", game.sound ? "Sound On" : "Sound Off");
+    button.setAttribute("aria-pressed", game.sound);
+  });
+}
+soundButtons.forEach(button => button.addEventListener("click", () => {
+  game.sound = !game.sound;
+  if (game.sound) prepareAudio();
+  if (audioOutput) audioOutput.gain.value = game.sound ? 1 : 0;
+  refreshSound();
+  saveGame();
+}));
+const fullscreen = $("fullscreen");
+function recordFullscreen() {
+  buttonLabel(fullscreen, document.fullscreenElement ? "small" : "full",
+    document.fullscreenElement ? "Exit Full Screen" : "Full Screen");
+}
+fullscreen.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    $("board-note").textContent = "Full screen is unavailable in this browser window.";
+    announce($("board-note").textContent);
+  }
+});
+document.addEventListener("fullscreenchange", recordFullscreen);
+
+makeBoard();
+refreshBoard();
+refreshTeams();
+refreshSound();
+</script>
+</body>
+</html>
